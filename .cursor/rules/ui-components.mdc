@@ -1,0 +1,733 @@
+---
+description: 
+globs: components/ui/**/*.tsx, components/sections/**/*.tsx , **/*.css
+alwaysApply: false
+---
+### 2. UI Components et Design System (`ui-components.mdc`)
+
+```markdown
+---
+description: Règles pour shadcn/ui, Tailwind CSS et le design system OIA RIZ
+globs: 
+  - "components/ui/**/*.tsx"
+  - "components/sections/**/*.tsx"
+  - "**/*.css"
+alwaysApply: false
+---
+
+# Design System et UI Components - OIA RIZ
+
+## Palette de couleurs
+
+```css
+/* Design tokens OIA RIZ */
+:root {
+  /* Primary - Vert agriculture ivoirien */
+  --primary: 142 76% 36%;        /* #22C55E */
+  --primary-foreground: 0 0% 98%; /* White text */
+  
+  /* Secondary - Orange Côte d'Ivoire */  
+  --secondary: 20 91% 48%;       /* #EA580C */
+  --secondary-foreground: 0 0% 98%;
+  
+  /* Accent - Gold */
+  --accent: 45 93% 47%;          /* #EAB308 */
+  --accent-foreground: 24 10% 10%;
+  
+  /* Neutral scale */
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+}
+
+/* Dark theme */
+.dark {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  /* ... autres variables dark */
+
+}
+
+Composants shadcn/ui
+Installation et usage
+bash# Installation des composants de base
+npx shadcn@latest add button card input form
+npx shadcn@latest add navigation-menu sheet dialog
+npx shadcn@latest add carousel badge avatar
+Pattern de composants personnalisés
+typescript// components/ui/product-card.tsx
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import Image from 'next/image'
+
+interface ProductCardProps {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  formats: string[];
+  certifications: string[];
+  onViewDetails: (id: string) => void;
+}
+
+export function ProductCard({ 
+  id, 
+  name, 
+  description, 
+  image, 
+  formats, 
+  certifications,
+  onViewDetails 
+}: ProductCardProps) {
+  return (
+    <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+      <div className="relative overflow-hidden rounded-t-lg">
+        <Image
+          src={image}
+          alt={name}
+          width={400}
+          height={250}
+          className="object-cover w-full h-48 group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute top-2 right-2">
+          {certifications.map((cert) => (
+            <Badge key={cert} variant="secondary" className="bg-white/90 text-primary">
+              {cert}
+            </Badge>
+          ))}
+        </div>
+      </div>
+      
+      <CardHeader>
+        <CardTitle className="text-lg">{name}</CardTitle>
+        <CardDescription className="text-sm line-clamp-2">
+          {description}
+        </CardDescription>
+      </CardHeader>
+      
+      <CardContent>
+        <div className="flex flex-wrap gap-1 mb-4">
+          {formats.map((format) => (
+            <Badge key={format} variant="outline" className="text-xs">
+              {format}
+            </Badge>
+          ))}
+        </div>
+        
+        <Button 
+          onClick={() => onViewDetails(id)}
+          className="w-full bg-primary hover:bg-primary/90"
+        >
+          Voir les détails
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+Responsive Design avec Tailwind
+Breakpoints OIA RIZ
+typescript// tailwind.config.js extend
+module.exports = {
+  theme: {
+    extend: {
+      screens: {
+        'xs': '475px',      // Petit mobile
+        'sm': '640px',      // Mobile large
+        'md': '768px',      // Tablette
+        'lg': '1024px',     // Desktop
+        'xl': '1280px',     // Large desktop
+        '2xl': '1536px',    // Extra large
+      }
+    }
+  }
+}
+Patterns responsive communs
+typescript// Layout responsive avec CSS Grid
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  {products.map((product) => (
+    <ProductCard key={product.id} {...product} />
+  ))}
+</div>
+
+// Typography responsive
+<h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold">
+  OIA RIZ - Riz 100% ivoirien
+</h1>
+
+// Spacing responsive
+<section className="px-4 sm:px-6 lg:px-8 py-8 lg:py-16">
+  {/* Contenu */}
+</section>
+Composants complexes
+Navigation responsive
+typescript// components/layout/navigation.tsx
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { Menu, X } from 'lucide-react'
+
+const NAVIGATION_ITEMS = [
+  { href: '/', label: 'Accueil' },
+  { href: '/organisation', label: 'Organisation' },
+  { href: '/produits', label: 'Nos produits' },
+  { href: '/actualites', label: 'Actualités' },
+  { href: '/contact', label: 'Contact' },
+] as const
+
+export function Navigation() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center space-x-2">
+            <img src="/logo-oia-riz.svg" alt="OIA RIZ" className="h-8 w-auto" />
+            <span className="font-bold text-xl text-primary">OIA RIZ</span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-6">
+            {NAVIGATION_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-foreground/60 hover:text-foreground transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          {/* Mobile Navigation */}
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="sm">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Ouvrir le menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80">
+              <div className="flex flex-col space-y-4 mt-8">
+                {NAVIGATION_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className="text-lg hover:text-primary transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </nav>
+  )
+}
+Accessibilité (a11y)
+Guidelines obligatoires
+
+Contraste : Ratio minimum 4.5:1 pour le texte normal, 3:1 pour le texte large
+Focus : Tous les éléments interactifs doivent avoir un focus visible
+Sémantique : Utilise les éléments HTML sémantiques (<nav>, <main>, <section>, etc.)
+ARIA : Labels descriptifs pour les éléments complexes
+
+typescript// ✅ Composant accessible
+<button
+  aria-expanded={isOpen}
+  aria-controls="product-menu"
+  aria-label="Ouvrir le menu des produits"
+  className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+>
+  <Menu className="h-5 w-5" />
+</button>
+
+<div
+  id="product-menu"
+  role="menu"
+  aria-labelledby="product-button"
+  className={isOpen ? 'block' : 'hidden'}
+>
+  {/* Menu items */}
+</div>
+Performance UI
+Optimisations images
+typescript// Lazy loading avec intersection observer
+import { useState, useRef, useEffect } from 'react'
+
+export function LazyImage({ src, alt, className, ...props }) {
+  const [isLoaded, setIsLoaded] = useState(false)
+  const [isInView, setIsInView] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    if (imgRef.current) {
+      observer.observe(imgRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div ref={imgRef} className={`relative ${className}`}>
+      {isInView && (
+        <Image
+          src={src}
+          alt={alt}
+          onLoad={() => setIsLoaded(true)}
+          className={`transition-opacity duration-300 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+          {...props}
+        />
+      )}
+      {!isLoaded && isInView && (
+        <div className="absolute inset-0 bg-muted animate-pulse" />
+      )}
+    </div>
+  )
+
+}
+
+CSS-in-JS minimal
+typescript// Utilise Tailwind + CSS variables, évite styled-components
+// ✅ Bon - Tailwind avec variables CSS
+<div className="bg-gradient-to-r from-primary to-secondary p-6 rounded-lg">
+
+// ❌ Éviter - CSS-in-JS inline
+
+<div style={{ background: 'linear-gradient(...)' }}>
+
+### 3. Organigramme interactif
+```typescript
+// components/features/organigramme-interactif.tsx
+'use client'
+
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronDown, ChevronRight, User } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+
+interface OrgMember {
+  id: string;
+  name: string;
+  position: string;
+  region?: string;
+  photo?: string;
+  bio?: string;
+  level: 'president' | 'bureau' | 'regional';
+  children?: OrgMember[];
+}
+
+const levelColors = {
+  president: 'bg-primary text-primary-foreground',
+  bureau: 'bg-secondary text-secondary-foreground', 
+  regional: 'bg-accent text-accent-foreground'
+}
+
+export function OrganigrammeInteractif({ data }: { data: OrgMember[] }) {
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set())
+  const [selectedMember, setSelectedMember] = useState<OrgMember | null>(null)
+
+  const toggleExpanded = (id: string) => {
+    const newExpanded = new Set(expandedNodes)
+    if (newExpanded.has(id)) {
+      newExpanded.delete(id)
+    } else {
+      newExpanded.add(id)
+    }
+    setExpandedNodes(newExpanded)
+  }
+
+  const renderMember = (member: OrgMember, level = 0) => {
+    const isExpanded = expandedNodes.has(member.id)
+    const hasChildren = member.children && member.children.length > 0
+
+    return (
+      <motion.div
+        key={member.id}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: level * 0.1 }}
+        className="relative"
+      >
+        <Card className="mb-4 hover:shadow-lg transition-shadow">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div 
+                className="flex items-center space-x-3 cursor-pointer flex-1"
+                onClick={() => setSelectedMember(member)}
+              >
+                <div className={`w-12 h-12 rounded-full ${levelColors[member.level]} flex items-center justify-center`}>
+                  {member.photo ? (
+                    <img src={member.photo} alt={member.name} className="w-12 h-12 rounded-full object-cover" />
+                  ) : (
+                    <User className="w-6 h-6" />
+                  )}
+                </div>
+                
+                <div>
+                  <h3 className="font-semibold">{member.name}</h3>
+                  <p className="text-sm text-muted-foreground">{member.position}</p>
+                  {member.region && (
+                    <p className="text-xs text-accent">{member.region}</p>
+                  )}
+                </div>
+              </div>
+
+              {hasChildren && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => toggleExpanded(member.id)}
+                  className="ml-2"
+                >
+                  <motion.div
+                    animate={{ rotate: isExpanded ? 90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </motion.div>
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <AnimatePresence>
+          {isExpanded && hasChildren && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="ml-8 border-l-2 border-muted pl-4"
+            >
+              {member.children!.map((child) => renderMember(child, level + 1))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    )
+  }
+
+  return (
+    <>
+      <div className="space-y-4">
+        {data.map((member) => renderMember(member))}
+      </div>
+
+      {/* Modal de détail membre */}
+      <Dialog open={!!selectedMember} onOpenChange={() => setSelectedMember(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-3">
+              <div className={`w-16 h-16 rounded-full ${selectedMember ? levelColors[selectedMember.level] : ''} flex items-center justify-center`}>
+                {selectedMember?.photo ? (
+                  <img src={selectedMember.photo} alt={selectedMember.name} className="w-16 h-16 rounded-full object-cover" />
+                ) : (
+                  <User className="w-8 h-8" />
+                )}
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">{selectedMember?.name}</h3>
+                <p className="text-muted-foreground">{selectedMember?.position}</p>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedMember?.bio && (
+            <div className="mt-4">
+              <h4 className="font-semibold mb-2">Biographie</h4>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {selectedMember.bio}
+              </p>
+            </div>
+          )}
+          
+          {selectedMember?.region && (
+            <div className="mt-4">
+              <h4 className="font-semibold mb-2">Région</h4>
+              <p className="text-sm">{selectedMember.region}</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+4. Parallax et scroll animations
+typescript// hooks/use-scroll-parallax.ts
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useScroll, useTransform } from 'framer-motion'
+
+export function useScrollParallax(offset = 0.5) {
+  const { scrollY } = useScroll()
+  const y = useTransform(scrollY, [0, 1000], [0, -1000 * offset])
+  
+  return y
+}
+
+// components/sections/hero-parallax.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { useScrollParallax } from '@/hooks/use-scroll-parallax'
+
+export function HeroParallax() {
+  const yBackground = useScrollParallax(0.3)
+  const yForeground = useScrollParallax(0.1)
+
+  return (
+    <section className="relative h-screen overflow-hidden">
+      {/* Background layer avec parallax */}
+      <motion.div
+        style={{ y: yBackground }}
+        className="absolute inset-0 -z-10"
+      >
+        <img 
+          src="/hero-riz-fields.jpg" 
+          alt="Champs de riz ivoiriens"
+          className="w-full h-[120%] object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+      </motion.div>
+
+      {/* Foreground content */}
+      <motion.div
+        style={{ y: yForeground }}
+        className="relative z-10 flex items-center justify-center h-full text-center text-white"
+      >
+        <div className="max-w-4xl px-4">
+          <motion.h1
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="text-4xl md:text-6xl font-bold mb-6"
+          >
+            OIA RIZ
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-xl md:text-2xl mb-8"
+          >
+            Riz 100% ivoirien, qualité garantie
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+          >
+            <Button size="lg" className="bg-primary hover:bg-primary/90">
+              Découvrir nos produits
+            </Button>
+          </motion.div>
+        </div>
+      </motion.div>
+    </section>
+  )
+}
+5. Animations de transition de page
+typescript// components/ui/page-transition.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+const pageVariants = {
+  initial: { opacity: 0, x: 20 },
+  enter: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 },
+}
+
+const pageTransition = {
+  duration: 0.4,
+  ease: [0.25, 0.1, 0.25, 1],
+}
+
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const [displayChildren, setDisplayChildren] = useState(children)
+
+  useEffect(() => {
+    setDisplayChildren(children)
+  }, [children])
+
+  return (
+    <motion.div
+      key={pathname}
+      variants={pageVariants}
+      initial="initial"
+      animate="enter"
+      exit="exit"
+      transition={pageTransition}
+    >
+      {displayChildren}
+    </motion.div>
+  )
+}
+
+// Utilisation dans layout.tsx
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        <Navigation />
+        <main>
+          <PageTransition>{children}</PageTransition>
+        </main>
+        <Footer />
+      </body>
+    </html>
+  )
+}
+Micro-interactions
+1. Boutons avec feedback
+typescript// components/ui/animated-button.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { Button, ButtonProps } from '@/components/ui/button'
+
+export function AnimatedButton({ children, ...props }: ButtonProps) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+    >
+      <Button {...props}>
+        {children}
+      </Button>
+    </motion.div>
+  )
+}
+2. Cards avec hover effects
+typescript// Exemple d'utilisation dans ProductCard
+<motion.div
+  whileHover={{ 
+    y: -8,
+    boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04)"
+  }}
+  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+  className="bg-white rounded-lg border overflow-hidden"
+>
+  {/* Contenu de la card */}
+</motion.div>
+3. Loading states
+typescript// components/ui/loading-spinner.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+
+export function LoadingSpinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const sizeClasses = {
+    sm: 'w-4 h-4',
+    md: 'w-8 h-8', 
+    lg: 'w-12 h-12'
+  }
+
+  return (
+    <motion.div
+      animate={{ rotate: 360 }}
+      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+      className={`${sizeClasses[size]} border-2 border-primary border-t-transparent rounded-full`}
+    />
+  )
+}
+
+// Skeleton loading pour les contenus
+export function ContentSkeleton() {
+  return (
+    <div className="animate-pulse space-y-4">
+      <div className="h-4 bg-muted rounded w-3/4"></div>
+      <div className="h-4 bg-muted rounded w-1/2"></div>
+      <div className="h-32 bg-muted rounded"></div>
+    </div>
+  )
+}
+Performance des animations
+Optimisations GPU
+typescript// ✅ Animations GPU-accelerated
+<motion.div
+  style={{
+    transform: useTransform(scrollY, [0, 300], ['translateY(0px)', 'translateY(-50px)']),
+    // Utilise transform au lieu de top/left pour de meilleures performances
+  }}
+>
+
+// ✅ will-change pour optimiser le rendering
+<motion.div
+  className="will-change-transform"
+  animate={{ x: 100, opacity: 0.5 }}
+>
+
+// ❌ Éviter les animations qui déclenchent des reflows
+<motion.div
+  animate={{ width: '100%', height: '200px' }} // ❌ Layout thrashing
+>
+Réduction de motion
+typescript// hooks/use-reduced-motion.ts
+'use client'
+
+import { useEffect, useState } from 'react'
+
+export function useReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mediaQuery.matches)
+
+    const handleChange = () => setPrefersReducedMotion(mediaQuery.matches)
+    mediaQuery.addEventListener('change', handleChange)
+
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
+
+  return prefersReducedMotion
+}
+
+// Utilisation
+export function ResponsiveAnimation({ children }) {
+  const prefersReducedMotion = useReducedMotion()
+
+  const animationProps = prefersReducedMotion
+    ? { initial: {}, animate: {}, transition: { duration: 0 } }
+    : {
+        initial: { opacity: 0, y: 20 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.5 }
+      }
+
+  return <motion.div {...animationProps}>{children}</motion.div>
+
+}

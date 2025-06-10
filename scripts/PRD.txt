@@ -1,0 +1,167 @@
+# Product Requirements Document - Site Institutionnel OIA RIZ
+
+## Vue d'ensemble du projet
+
+**Client** : OIA RIZ (Organisation Interprofessionnelle Agricole du Riz)
+**Type de projet** : Site institutionnel corporate avec CMS
+**Objectif** : Création d'un site vitrine moderne pour valoriser l'organisation et ses produits de riz 100% ivoirien
+**Timeline** : 22 jours de développement
+
+## Stack technique
+
+### Frontend
+- Framework : Next.js 14+ (App Router)
+- UI Library : shadcn/ui + composants 21st.dev
+- Styling : Tailwind CSS v3.4+
+- Animations : Framer Motion v10+
+- Forms : React Hook Form + Zod validation
+- Icons : Lucide React
+
+### Backend & CMS
+- CMS Headless : Sanity.io (déjà configuré)
+- API : Next.js API Routes
+- Authentication : NextAuth.js (admin)
+
+### Infrastructure
+- Hosting : Vercel (Frontend)
+- Analytics : Vercel Analytics + Google Analytics 4
+- Performance : Next.js Image Optimization
+
+## Fonctionnalités principales
+
+### 1. Page d'accueil (/)
+- Hero section avec animation d'entrée
+- Section mission/vision avec parallax subtil
+- Aperçu produits (carousel)
+- Actualités récentes (3 derniers articles)
+- Call-to-action vers contact
+
+### 2. Page Organisation (/organisation)
+- Organigramme interactif avec niveaux hiérarchiques
+- Modal de détail membre au clic
+- Animation de connexions entre niveaux
+- Version mobile adaptée (accordéon)
+
+### 3. Gestion des actualités (/actualites)
+- CRUD complet via Sanity Studio
+- Pagination avec infinite scroll
+- Filtrage par catégorie
+- Recherche full-text
+- Partage social natif
+
+### 4. Catalogue produits (/produits)
+- Gallery avec zoom et lightbox
+- Comparateur de formats
+- Download de fiches produits (PDF)
+- Animations de transition smoothes
+
+### 5. Contact (/contact)
+- Formulaire sécurisé avec validation Zod
+- Protection anti-spam
+- Upload de fichiers (CV, docs)
+- Confirmation email automatique
+- Intégration Google Maps
+
+## Design System
+
+### Palette de couleurs
+- Primary : Vert agriculture (#22C55E)
+- Secondary : Orange Côte d'Ivoire (#EA580C)
+- Neutral : Grays (#F8FAFC → #1E293B)
+- Accent : Gold (#EAB308)
+
+### Typography
+- Headings : Inter (700, 600, 500)
+- Body : Inter (400, 500)
+
+### Animations
+- Duration : 200-300ms (micro), 500-800ms (macro)
+- Easing : ease-out pour entrées, ease-in pour sorties
+- Hover states : transform scale(1.02-1.05)
+
+## Optimisations performance
+
+### Core Web Vitals targets
+- LCP : < 2.5s
+- FID : < 100ms
+- CLS : < 0.1
+- Lighthouse Score : > 95
+
+### Optimisations
+- Next.js Image avec lazy loading
+- Dynamic imports pour code splitting
+- Service Worker pour mise en cache
+- Compression Brotli/Gzip
+- Preload des ressources critiques
+
+## Sécurité & SEO
+
+### Sécurité
+- HTTPS strict (HSTS headers)
+- CSP (Content Security Policy)
+- Rate limiting sur API
+- Validation input stricte (Zod)
+- Sanitization HTML (DOMPurify)
+
+### SEO technique
+- Meta tags dynamiques par page
+- Open Graph + Twitter Cards
+- Schema.org markup (Organization, Product)
+- Sitemap XML automatique
+- Robots.txt optimisé
+
+## Structure des données
+
+### Product
+- id, name, description, longDescription
+- category (riz-blanc, riz-parfume, riz-etuve, riz-complet, riz-bio)
+- formats (weight, unit, packaging, price)
+- certifications
+- nutritionalInfo
+- images
+
+### NewsArticle
+- id, title, slug, excerpt, content
+- featuredImage, author, category
+- tags, publishedAt, isPublished
+- seo metadata
+
+### OrgMember
+- id, name, firstName, lastName, position
+- level (president-ca, bureau-executif, president-regional, membre-ca, coordinateur)
+- region, bio, photo, contact
+- startDate, isActive
+
+### ContactMessage
+- id, firstName, lastName, email, phone
+- organization, subject, message
+- attachments, status, createdAt
+
+## Critères d'acceptation
+
+1. **Performance** : Lighthouse Score > 95
+2. **Accessibilité** : WCAG 2.1 AA compliant
+3. **SEO** : Score > 90/100
+4. **Responsive** : Parfait sur mobile, tablette, desktop
+5. **Animations** : Fluides à 60fps
+6. **CMS** : Interface Sanity fonctionnelle pour la gestion de contenu
+7. **Formulaires** : Validation côté client et serveur
+8. **Images** : Optimisation automatique avec Next.js Image
+
+## Livrables
+
+1. Site web complet et fonctionnel
+2. Interface d'administration Sanity configurée
+3. Documentation technique
+4. Tests automatisés
+5. Déploiement sur Vercel
+6. Formation pour l'équipe OIA
+
+## Contraintes techniques
+
+- Utiliser exclusivement Next.js 14 App Router
+- Respecter les conventions TypeScript strict
+- Suivre les patterns shadcn/ui
+- Optimiser pour Core Web Vitals
+- Assurer la compatibilité mobile-first
+- Intégrer Sanity.io comme CMS headless 

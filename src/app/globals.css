@@ -1,0 +1,390 @@
+@import "tailwindcss";
+@import "react-image-gallery/styles/css/image-gallery.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-gradient: gradient 8s linear infinite;
+  @keyframes gradient {
+    to {
+      background-position: var(--bg-size, 300%) 0;
+    }
+  }
+  --animate-shiny-text: shiny-text 8s infinite;
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+}
+
+/* Palette de couleurs OIA RIZ basée sur le logo */
+:root {
+  --radius: 0.5rem;
+
+  /* Couleurs principales du logo OIA RIZ */
+  --oia-green-dark: #253e0c; /* Vert foncé */
+  --oia-green-medium: #648528; /* Vert moyen */
+  --oia-green-light: #a6c96a; /* Vert clair / Jaune verdâtre */
+  --oia-gold: #d5b342; /* Jaune doré */
+  --oia-beige: #f1f1e5; /* Blanc cassé / Beige clair */
+
+  /* Configuration des couleurs système avec la palette OIA */
+  --background: 241 241 229; /* #f1f1e5 - Beige clair */
+  --foreground: 37 62 12; /* #253e0c - Vert foncé */
+  --card: 241 241 229; /* #f1f1e5 - Beige clair */
+  --card-foreground: 37 62 12; /* #253e0c - Vert foncé */
+  --popover: 241 241 229; /* #f1f1e5 - Beige clair */
+  --popover-foreground: 37 62 12; /* #253e0c - Vert foncé */
+
+  /* Couleur primaire - Vert moyen */
+  --primary: 100 133 40; /* #648528 - Vert moyen */
+  --primary-foreground: 241 241 229; /* #f1f1e5 - Beige clair */
+
+  /* Couleur secondaire - Vert clair */
+  --secondary: 166 201 106; /* #a6c96a - Vert clair */
+  --secondary-foreground: 37 62 12; /* #253e0c - Vert foncé */
+
+  /* Couleur d'accent - Jaune doré */
+  --accent: 213 179 66; /* #d5b342 - Jaune doré */
+  --accent-foreground: 37 62 12; /* #253e0c - Vert foncé */
+
+  --muted: 166 201 106; /* #a6c96a - Vert clair pour les éléments atténués */
+  --muted-foreground: 37 62 12; /* #253e0c - Vert foncé */
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 241 241 229;
+
+  --border: 166 201 106; /* #a6c96a - Vert clair pour les bordures */
+  --input: 241 241 229; /* #f1f1e5 - Beige clair */
+  --ring: 100 133 40; /* #648528 - Vert moyen pour les focus */
+
+  --chart-1: 100 133 40; /* #648528 */
+  --chart-2: 166 201 106; /* #a6c96a */
+  --chart-3: 213 179 66; /* #d5b342 */
+  --chart-4: 37 62 12; /* #253e0c */
+  --chart-5: 241 241 229; /* #f1f1e5 */
+
+  --sidebar: 241 241 229; /* #f1f1e5 */
+  --sidebar-foreground: 37 62 12; /* #253e0c */
+  --sidebar-primary: 100 133 40; /* #648528 */
+  --sidebar-primary-foreground: 241 241 229;
+  --sidebar-accent: 166 201 106; /* #a6c96a */
+  --sidebar-accent-foreground: 37 62 12;
+  --sidebar-border: 166 201 106; /* #a6c96a */
+  --sidebar-ring: 100 133 40; /* #648528 */
+}
+
+.dark {
+  --background: 37 62 12; /* #253e0c - Vert foncé pour le mode sombre */
+  --foreground: 241 241 229; /* #f1f1e5 - Beige clair */
+  --muted: 100 133 40; /* #648528 - Vert moyen */
+  --muted-foreground: 166 201 106; /* #a6c96a - Vert clair */
+  --popover: 37 62 12; /* #253e0c */
+  --popover-foreground: 241 241 229;
+  --card: 37 62 12; /* #253e0c */
+  --card-foreground: 241 241 229;
+  --border: 100 133 40; /* #648528 */
+  --input: 100 133 40; /* #648528 */
+  --primary: 166 201 106; /* #a6c96a - Plus clair en mode sombre */
+  --primary-foreground: 37 62 12;
+  --secondary: 100 133 40; /* #648528 */
+  --secondary-foreground: 241 241 229;
+  --accent: 213 179 66; /* #d5b342 */
+  --accent-foreground: 37 62 12;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 241 241 229;
+  --ring: 166 201 106; /* #a6c96a */
+
+  --chart-1: 166 201 106; /* #a6c96a */
+  --chart-2: 213 179 66; /* #d5b342 */
+  --chart-3: 100 133 40; /* #648528 */
+  --chart-4: 241 241 229; /* #f1f1e5 */
+  --chart-5: 37 62 12; /* #253e0c */
+
+  --sidebar: 37 62 12; /* #253e0c */
+  --sidebar-foreground: 241 241 229;
+  --sidebar-primary: 166 201 106; /* #a6c96a */
+  --sidebar-primary-foreground: 37 62 12;
+  --sidebar-accent: 100 133 40; /* #648528 */
+  --sidebar-accent-foreground: 241 241 229;
+  --sidebar-border: 100 133 40; /* #648528 */
+  --sidebar-ring: 166 201 106; /* #a6c96a */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+    font-family: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+  }
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design Tokens OIA RIZ avec nouvelle palette */
+:root {
+  /* Typography - Geist Font System */
+  --font-geist-sans: "Geist", system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono", "Consolas", "Monaco", monospace;
+
+  /* Spacing */
+  --container-padding: 1rem;
+  --section-padding: 4rem 0;
+  --content-max-width: 1280px;
+
+  /* Shadows avec couleurs OIA */
+  --shadow-sm: 0 1px 2px 0 rgb(37 62 12 / 0.05);
+  --shadow-md:
+    0 4px 6px -1px rgb(37 62 12 / 0.1), 0 2px 4px -2px rgb(37 62 12 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(37 62 12 / 0.1), 0 8px 10px -6px rgb(37 62 12 / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgb(37 62 12 / 0.1), 0 8px 10px -6px rgb(37 62 12 / 0.1);
+
+  /* Transitions */
+  --transition-fast: 150ms ease-out;
+  --transition-normal: 250ms ease-out;
+  --transition-slow: 400ms ease-out;
+}
+
+/* Typography Classes avec Geist */
+* {
+  @apply border-border;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-background text-foreground;
+  font-feature-settings:
+    "rlig" 1,
+    "calt" 1;
+  font-family: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+  background-color: var(--oia-beige);
+  color: var(--oia-green-dark);
+}
+
+/* Typography Hierarchy avec couleurs OIA */
+.text-display {
+  @apply text-6xl font-bold tracking-tight;
+  color: var(--oia-green-dark);
+}
+
+.text-headline {
+  @apply text-4xl font-bold tracking-tight;
+  color: var(--oia-green-dark);
+}
+
+.text-title {
+  @apply text-2xl font-semibold tracking-tight;
+  color: var(--oia-green-dark);
+}
+
+.text-subtitle {
+  @apply text-lg font-medium;
+  color: var(--oia-green-medium);
+}
+
+.text-body-large {
+  @apply text-lg leading-relaxed;
+  color: var(--oia-green-dark);
+}
+
+.text-body {
+  @apply text-base leading-relaxed;
+  color: var(--oia-green-dark);
+}
+
+.text-body-small {
+  @apply text-sm leading-relaxed;
+  color: var(--oia-green-medium);
+}
+
+.text-caption {
+  @apply text-xs font-medium tracking-wide uppercase;
+  color: var(--oia-green-medium);
+}
+
+/* Layout Utilities */
+.container-oia {
+  @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.section-padding {
+  @apply py-16 lg:py-24;
+}
+
+.section-padding-sm {
+  @apply py-8 lg:py-12;
+}
+
+/* Component Styles avec couleurs OIA */
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-lg;
+  border-color: var(--oia-green-light);
+}
+
+.button-primary {
+  background-color: var(--oia-green-medium);
+  color: var(--oia-beige);
+  @apply rounded-lg px-6 py-3 font-semibold transition-all duration-200 hover:shadow-md;
+}
+
+.button-secondary {
+  background-color: var(--oia-green-light);
+  color: var(--oia-green-dark);
+  @apply rounded-lg px-6 py-3 font-semibold transition-all duration-200 hover:shadow-md;
+}
+
+.button-accent {
+  background-color: var(--oia-gold);
+  color: var(--oia-green-dark);
+  @apply rounded-lg px-6 py-3 font-semibold transition-all duration-200 hover:shadow-md;
+}
+
+/* Focus States */
+.focus-ring {
+  @apply focus:ring-2 focus:ring-offset-2 focus:outline-none;
+  --tw-ring-color: var(--oia-green-medium);
+}
+
+/* Animations */
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.4s ease-out;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  .container-oia {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* Scrollbar Styling avec couleurs OIA */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--oia-beige);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--oia-green-light);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--oia-green-medium);
+}
+
+/* Selection Colors */
+::selection {
+  background: var(--oia-green-light);
+  color: var(--oia-green-dark);
+}
+
+::-moz-selection {
+  background: var(--oia-green-light);
+  color: var(--oia-green-dark);
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  * {
+    border-color: var(--oia-green-dark) !important;
+  }
+
+  body {
+    background: var(--oia-beige) !important;
+    color: var(--oia-green-dark) !important;
+  }
+}

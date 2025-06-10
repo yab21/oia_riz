@@ -1,0 +1,169 @@
+---
+description: 
+globs: components/**/*.tsx, app/**/*.tsx
+alwaysApply: false
+---
+
+```markdown
+---
+description: Règles pour Framer Motion et animations fluides dans l'interface OIA RIZ
+globs: 
+  - "components/**/*.tsx"
+  - "app/**/*.tsx"
+alwaysApply: false
+---
+
+# Animations et Micro-interactions - OIA RIZ
+
+## Philosophie des animations
+
+- **Purposeful** : Chaque animation doit avoir un objectif (guidage, feedback, délice)
+- **Performant** : 60fps minimum, GPU-accelerated
+- **Accessible** : Respecter `prefers-reduced-motion`
+- **Subtle** : Animations discrètes qui enrichissent l'UX sans distraire
+
+## Durées et courbes d'animation
+
+```typescript
+// constants/animations.ts
+export const ANIMATION_CONSTANTS = {
+  // Durées (millisecondes)
+  DURATION: {
+    INSTANT: 150,      // Micro-interactions (hover, focus)
+    FAST: 250,         // Transitions rapides (modal, dropdown)
+    NORMAL: 400,       // Transitions standards (page, layout)
+    SLOW: 600,         // Animations complexes (parallax)
+    VERY_SLOW: 1000,   // Animations de grande ampleur
+  },
+  
+  // Courbes d'accélération
+  EASING: {
+    EASE_OUT: [0.25, 0.1, 0.25, 1],      // Sortie naturelle
+    EASE_IN: [0.4, 0, 1, 1],             // Entrée progressive
+    EASE_IN_OUT: [0.4, 0, 0.2, 1],       // Bidirectionnelle
+    ELASTIC: [0.68, -0.55, 0.265, 1.55], // Effet rebond
+    SPRING: { damping: 20, stiffness: 300 }, // Animation ressort
+  }
+} as const
+Configuration Framer Motion
+Installation et setup
+bashnpm install framer-motion
+typescript// components/ui/motion-wrapper.tsx
+'use client'
+
+import { motion, MotionProps } from 'framer-motion'
+import { ANIMATION_CONSTANTS } from '@/constants/animations'
+
+interface MotionWrapperProps extends MotionProps {
+  children: React.ReactNode;
+  reduceMotion?: boolean;
+}
+
+export function MotionWrapper({ 
+  children, 
+  reduceMotion = false,
+  ...motionProps 
+}: MotionWrapperProps) {
+  // Respect user's motion preferences
+  if (reduceMotion && typeof window !== 'undefined') {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      return <div>{children}</div>
+    }
+  }
+
+  return <motion.div {...motionProps}>{children}</motion.div>
+}
+Patterns d'animation courants
+1. Fade In progressif
+typescript// components/ui/fade-in.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { ANIMATION_CONSTANTS } from '@/constants/animations'
+
+interface FadeInProps {
+  children: React.ReactNode;
+  delay?: number;
+  direction?: 'up' | 'down' | 'left' | 'right';
+}
+
+export function FadeIn({ children, delay = 0, direction = 'up' }: FadeInProps) {
+  const directions = {
+    up: { y: 30, x: 0 },
+    down: { y: -30, x: 0 },
+    left: { x: 30, y: 0 },
+    right: { x: -30, y: 0 },
+  }
+
+  return (
+    <motion.div
+      initial={{ 
+        opacity: 0, 
+        ...directions[direction] 
+      }}
+      whileInView={{ 
+        opacity: 1, 
+        x: 0, 
+        y: 0 
+      }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{
+        duration: ANIMATION_CONSTANTS.DURATION.NORMAL / 1000,
+        delay,
+        ease: ANIMATION_CONSTANTS.EASING.EASE_OUT,
+      }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+2. Stagger animations (animations en cascade)
+typescript// components/sections/products-grid.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { ProductCard } from '@/components/ui/product-card'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1, // Délai entre chaque enfant
+      delayChildren: 0.2,   // Délai avant le premier enfant
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.4,
+      ease: [0.25, 0.1, 0.25, 1],
+    },
+  },
+}
+
+export function ProductsGrid({ products }) {
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      {products.map((product) => (
+        <motion.div key={product.id} variants={itemVariants}>
+          <ProductCard {...product} />
+        </motion.div>
+      ))}
+    </motion.div>
+  )
+}
+
+3

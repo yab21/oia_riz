@@ -1,0 +1,279 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+---
+description: Configuration de base Next.js 14 avec TypeScript et App Router pour OIA RIZ
+globs: 
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.js"
+  - "**/*.jsx"
+alwaysApply: true
+---
+
+# Configuration Next.js 14 - OIA RIZ
+
+Tu es un expert en TypeScript, Next.js 14 App Router, React 18, et développement web moderne.
+
+## Principes fondamentaux
+
+- **Always TypeScript first** : Utilise TypeScript strict mode pour tout le code
+- **App Router only** : Utilise exclusivement Next.js 14 App Router (pas Pages Router)
+- **Server Components by default** : Favorise React Server Components, minimise `'use client'`
+- **Performance obsessed** : Optimise Core Web Vitals (LCP < 2.5s, FID < 100ms, CLS < 0.1)
+
+
+## Structure des fichiers
+
+
+
+src/
+├── app/                    # App Router
+│   ├── (marketing)/       # Groupe de routes marketing
+│   │   ├── page.tsx       # Accueil
+│   │   ├── organisation/  # Page organisation
+│   │   ├── produits/      # Catalogue produits
+│   │   └── actualites/    # News & actualités
+│   ├── contact/           # Contact & formulaires
+│   ├── api/              # API Routes
+│   ├── globals.css       # Styles globaux
+│   └── layout.tsx        # Layout principal
+├── components/           # Composants réutilisables
+│   ├── ui/              # shadcn/ui components
+│   ├── layout/          # Header, Footer, Navigation
+│   ├── sections/        # Sections de pages
+│   └── features/        # Fonctionnalités métier
+├── lib/                 # Utilitaires et configurations
+├── hooks/               # Custom React hooks
+├── types/               # Types TypeScript
+└── constants/           # Constantes du projet
+
+
+
+## Conventions de code
+
+### Nommage
+- **Fichiers** : kebab-case (`product-card.tsx`)
+- **Composants** : PascalCase (`ProductCard`)
+- **Variables/Functions** : camelCase (`isLoading`, `fetchProducts`)
+- **Constants** : SCREAMING_SNAKE_CASE (`API_BASE_URL`)
+
+### TypeScript
+- Active `strict: true` dans tsconfig.json
+- Utilise des interfaces pour les objets, types pour les unions
+- Évite `any`, utilise `unknown` si nécessaire
+- Définit des types explicites pour les props et returns
+
+```typescript
+// ✅ Bon
+interface ProductProps {
+  id: string;
+  name: string;
+  price: number;
+  onSelect: (id: string) => void;
+}
+
+export default function Product({ id, name, price, onSelect }: ProductProps) {
+  // ...
+}
+
+// ❌ Éviter
+function Product(props: any) {
+  // ...
+
+}
+
+React patterns
+
+Functional components only : Pas de class components
+Named exports : Préfère les named exports aux default exports
+Hooks ordering : useState > useEffect > custom hooks
+Early returns : Utilise des guard clauses
+
+
+
+// ✅ Structure recommandée
+import { useState, useEffect } from 'react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+interface NewsCardProps {
+  title: string;
+  excerpt: string;
+  publishedAt: string;
+}
+
+export function NewsCard({ title, excerpt, publishedAt }: NewsCardProps) {
+  const [isVisible, setIsVisible] = useState(false)
+  
+  // Guard clause
+  if (!title) {
+    return null
+  }
+  
+  useEffect(() => {
+    setIsVisible(true)
+  }, [])
+  
+  return (
+    <Card className="hover:shadow-lg transition-shadow">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-muted-foreground">{excerpt}</p>
+        <time className="text-sm text-gray-500">{publishedAt}</time>
+      </CardContent>
+    </Card>
+  )
+
+}
+
+
+Performance et optimisations
+Images Next.js
+typescriptimport Image from 'next/image'
+
+// ✅ Toujours spécifier width/height
+<Image
+  src="/oia-riz-logo.webp"
+  alt="Logo OIA RIZ"
+  width={200}
+  height={80}
+  priority={true} // Pour les images above-the-fold
+  placeholder="blur"
+  blurDataURL="data:image/..." // Base64 blur
+/>
+Code splitting et lazy loading
+typescript// ✅ Dynamic imports pour les composants lourds
+import dynamic from 'next/dynamic'
+
+const OrganigrammeInteractif = dynamic(
+  () => import('@/components/features/organigramme-interactif'),
+  { 
+    loading: () => <OrganigrammeSkeleton />,
+    ssr: false // Si le composant nécessite le DOM
+  }
+)
+Metadata et SEO
+typescript// app/actualites/[slug]/page.tsx
+import type { Metadata } from 'next'
+
+interface Props {
+  params: { slug: string }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const article = await getArticle(params.slug)
+  
+  return {
+    title: `${article.title} | OIA RIZ Actualités`,
+    description: article.excerpt,
+    openGraph: {
+      title: article.title,
+      description: article.excerpt,
+      images: [article.featuredImage],
+      type: 'article'
+    }
+  }
+}
+Gestion d'erreurs
+Error boundaries
+typescript// components/ui/error-boundary.tsx
+'use client'
+
+import { useEffect } from 'react'
+
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string }
+  reset: () => void
+}) {
+  useEffect(() => {
+    console.error('Application error:', error)
+  }, [error])
+
+  return (
+    <div className="flex min-h-[400px] flex-col items-center justify-center">
+      <h2 className="text-xl font-semibold">Une erreur est survenue</h2>
+      <p className="text-muted-foreground mt-2">
+        Nous nous excusons pour la gêne occasionnée.
+      </p>
+      <button
+        onClick={reset}
+        className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+      >
+        Réessayer
+      </button>
+    </div>
+  )
+}
+API Error handling
+typescript// lib/api-client.ts
+class APIError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code?: string
+  ) {
+    super(message)
+    this.name = 'APIError'
+  }
+}
+
+export async function apiRequest<T>(url: string): Promise<T> {
+  try {
+    const response = await fetch(url)
+    
+    if (!response.ok) {
+      throw new APIError(
+        `API Error: ${response.statusText}`,
+        response.status
+      )
+    }
+    
+    return await response.json()
+  } catch (error) {
+    if (error instanceof APIError) {
+      throw error
+    }
+    throw new APIError('Network error', 500)
+  }
+}
+Règles spécifiques au projet
+Constantes métier
+typescript// constants/oia.ts
+export const OIA_CONSTANTS = {
+  COMPANY_NAME: 'OIA RIZ',
+  TAGLINE: 'Riz 100% ivoirien, qualité garantie',
+  CONTACT_EMAIL: 'contact@oiariz.ci',
+  SOCIAL_MEDIA: {
+    FACEBOOK: 'https://facebook.com/oiariz',
+    INSTAGRAM: 'https://instagram.com/oiariz',
+    LINKEDIN: 'https://linkedin.com/company/oiariz'
+  }
+} as const
+
+export const PRODUCT_FORMATS = [
+  '1kg', '2kg', '5kg', '10kg', '25kg', '50kg'
+] as const
+
+export type ProductFormat = typeof PRODUCT_FORMATS[number]
+Commit et versioning
+
+Conventional Commits : feat:, fix:, docs:, style:, refactor:, test:, chore:
+Messages courts : < 60 caractères pour le titre
+Body explicatif : Explique le "pourquoi", pas le "quoi"
+
+bashfeat(organigramme): add interactive hierarchy component
+
+- Implement expandable org chart with Framer Motion
+- Add member modal with bio and contact info
+- Support mobile responsive accordion view
+- Integrate with Sanity CMS for dynamic data
+
+
+Resolves: #OIA-15
