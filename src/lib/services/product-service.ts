@@ -1,6 +1,20 @@
 import { client } from "@/lib/sanity/client";
 import { Product, ProductCategory } from "@/types/oia";
 
+// Mapping entre les catégories URL (kebab-case) et les catégories Sanity (Title Case)
+const CATEGORY_MAPPING: Record<string, string> = {
+  "riz-blanc": "Riz Blanc",
+  "riz-parfume": "Riz Parfumé",
+  "riz-etuve": "Riz Étuvé",
+  "riz-complet": "Riz Complet",
+  "riz-bio": "Riz Bio",
+};
+
+// Mapping inverse pour convertir de Sanity vers URL
+const REVERSE_CATEGORY_MAPPING: Record<string, string> = Object.fromEntries(
+  Object.entries(CATEGORY_MAPPING).map(([key, value]) => [value, key])
+);
+
 // Requêtes GROQ pour Sanity
 const PRODUCT_QUERY = `
   *[_type == "product" && slug.current == $slug][0] {
@@ -230,7 +244,10 @@ export class ProductService {
 
       if (filters?.category) {
         query = PRODUCTS_BY_CATEGORY_QUERY;
-        params.category = filters.category;
+        // Convertir la catégorie URL vers le format Sanity
+        const sanityCategory =
+          CATEGORY_MAPPING[filters.category] || filters.category;
+        params.category = sanityCategory;
       }
 
       if (filters?.search) {
@@ -249,7 +266,9 @@ export class ProductService {
         name: product.name,
         slug: product.slug,
         description: product.description,
-        category: product.category,
+        category:
+          REVERSE_CATEGORY_MAPPING[product.category as string] ||
+          product.category,
         formats: product.formats ? [product.formats] : [],
         certifications: [],
         nutritionalInfo: {
