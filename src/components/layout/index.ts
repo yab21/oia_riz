@@ -1,2 +1,2 @@
 export { Header } from "./header";
-export { Footer } from "./footer";
+export { default as Footer } from "./footer";

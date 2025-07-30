@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/seo/metadata";
 
+export const dynamic = "force-static";
+
 // Pour l'instant, nous utilisons des données statiques
 // Plus tard, ces fonctions seront connectées à Sanity CMS
 async function getProducts() {

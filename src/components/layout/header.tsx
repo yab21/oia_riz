@@ -14,9 +14,9 @@ import {
 
 const NAVIGATION_ITEMS = [
   { href: "/", label: "Accueil" },
-  { href: "/organisation", label: "Organisation" },
-  { href: "/produits", label: "Nos Produits" },
+  { href: "/a-propos", label: "À propos" },
   { href: "/actualites", label: "Actualités" },
+  { href: "/produits", label: "Nos produits" },
   { href: "/contact", label: "Contact" },
 ];
 

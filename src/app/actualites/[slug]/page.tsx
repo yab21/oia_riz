@@ -6,16 +6,27 @@ import { PortableText } from "@portabletext/react";
 import {
   getNewsArticleBySlug,
   getRelatedNewsArticles,
-  getNewsArticleSlugs,
 } from "@/lib/services/news-service";
+
+// Generate static params for static export
+export async function generateStaticParams() {
+  // Return static slugs pour le site statique
+  return [
+    { slug: 'nouvelle-recolte-riz-2024' },
+    { slug: 'certification-bio-oia-riz' },
+    { slug: 'partenariat-cooperatives-locales' },
+    { slug: 'innovation-agriculture-durable' },
+    { slug: 'exportation-riz-ivoirien' },
+    { slug: 'formation-agriculteurs-partenaires' },
+  ];
+}
 import { NewsCard } from "@/components/features/news-card";
 import { ShareButtons } from "@/components/features/share-buttons";
 import { FadeIn } from "@/components/ui/fade-in";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, User, Share2, Clock, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, User, Clock, Tag } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import {
   createArticleMetadata,
@@ -37,12 +48,6 @@ interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const slugs = await getNewsArticleSlugs();
-  return slugs.map(item => ({
-    slug: item.slug,
-  }));
-}
 
 export async function generateMetadata({
   params,

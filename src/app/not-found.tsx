@@ -1,14 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { headers } from "next/headers";
 import { getProducts } from "@/lib/services/product-service";
 
 export default async function NotFound() {
-  const headersList = await headers();
-  const pathname = headersList.get("x-pathname") || "";
 
   // Récupérer quelques produits pour les suggestions
-  let suggestedProducts = [];
+  let suggestedProducts: any[] = [];
   try {
     const products = await getProducts();
     suggestedProducts = products.slice(0, 3);
@@ -47,11 +44,6 @@ export default async function NotFound() {
           </h2>
           <p className="mb-8 text-lg text-gray-600">
             Désolé, la page que vous recherchez n'existe pas ou a été déplacée.
-            {pathname && (
-              <span className="mt-2 block text-sm text-gray-500">
-                Chemin demandé : {pathname}
-              </span>
-            )}
           </p>
 
           {/* Boutons d'action */}

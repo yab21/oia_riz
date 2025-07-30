@@ -1,272 +1,229 @@
-import { createClient } from "next-sanity";
 import { NewsArticle, NewsCategory } from "@/types/oia";
-
-const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION!,
-  useCdn: process.env.NODE_ENV === "production",
-  token: process.env.SANITY_API_READ_TOKEN,
-});
-
-export interface NewsFilters {
-  category?: NewsCategory;
-  search?: string;
-  tags?: string[];
-  limit?: number;
-  offset?: number;
-}
-
-export interface NewsResponse {
-  articles: NewsArticle[];
-  total: number;
-  hasMore: boolean;
-}
-
-// GROQ queries
-const NEWS_FIELDS = `
-  _id,
-  title,
-  slug,
-  excerpt,
-  content,
-  "featuredImage": featuredImage.asset->url,
-  author {
-    name,
-    role,
-    "avatar": avatar.asset->url
-  },
-  category,
-  tags,
-  publishedAt,
-  isPublished,
-  seo,
-  _updatedAt
-`;
-
-const PUBLISHED_FILTER = `isPublished == true && publishedAt <= now()`;
+import { STATIC_NEWS } from "@/data/news";
 
 /**
- * Récupère les articles d'actualités avec filtres et pagination
+ * Service de gestion des actualités avec données statiques
  */
-export async function getNewsArticles(
-  filters: NewsFilters = {}
-): Promise<NewsResponse> {
-  const { category, search, tags, limit = 12, offset = 0 } = filters;
-
-  // Construction des filtres GROQ
-  let groqFilters = [PUBLISHED_FILTER];
-
-  if (category) {
-    groqFilters.push(`category == "${category}"`);
+export class NewsService {
+  /**
+   * Récupère un article par son slug
+   */
+  static async getNewsArticleBySlug(slug: string): Promise<NewsArticle | null> {
+    try {
+      const article = STATIC_NEWS.find(article => article.slug === slug && article.isPublished);
+      return article || null;
+    } catch {
+      return null;
+    }
   }
 
-  if (search) {
-    groqFilters.push(
-      `(title match "${search}*" || excerpt match "${search}*" || pt::text(content) match "${search}*")`
-    );
+  /**
+   * Récupère tous les articles publiés
+   */
+  static async getNewsArticles(filters?: {
+    category?: NewsCategory;
+    search?: string;
+    tags?: string[];
+    limit?: number;
+    offset?: number;
+    featured?: boolean;
+  }): Promise<NewsArticle[]> {
+    try {
+      let articles = STATIC_NEWS.filter(article => article.isPublished);
+
+      // Filtrage par catégorie
+      if (filters?.category) {
+        articles = articles.filter(article => article.category === filters.category);
+      }
+
+      // Filtrage par recherche
+      if (filters?.search) {
+        const searchTerm = filters.search.toLowerCase();
+        articles = articles.filter(article => 
+          article.title.toLowerCase().includes(searchTerm) ||
+          article.excerpt.toLowerCase().includes(searchTerm) ||
+          article.content.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // Filtrage par tags
+      if (filters?.tags && filters.tags.length > 0) {
+        articles = articles.filter(article => 
+          filters.tags!.some(tag => article.tags?.includes(tag))
+        );
+      }
+
+      // Filtrage par articles mis en avant
+      if (filters?.featured !== undefined) {
+        articles = articles.filter(article => article.isFeatured === filters.featured);
+      }
+
+      // Tri par date de publication (plus récent en premier)
+      articles.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+
+      // Pagination
+      if (filters?.offset) {
+        articles = articles.slice(filters.offset);
+      }
+
+      if (filters?.limit) {
+        articles = articles.slice(0, filters.limit);
+      }
+
+      return articles;
+    } catch {
+      return [];
+    }
   }
 
-  if (tags && tags.length > 0) {
-    const tagFilters = tags.map(tag => `"${tag}" in tags`).join(" || ");
-    groqFilters.push(`(${tagFilters})`);
+  /**
+   * Récupère les articles récents
+   */
+  static async getRecentNewsArticles(limit: number = 5): Promise<NewsArticle[]> {
+    return this.getNewsArticles({ limit });
   }
 
-  const filterString = groqFilters.join(" && ");
+  /**
+   * Récupère les articles liés
+   */
+  static async getRelatedNewsArticles(
+    articleId: string,
+    category?: string | null,
+    tags?: string[],
+    limit: number = 3
+  ): Promise<NewsArticle[]> {
+    try {
+      let relatedArticles = STATIC_NEWS.filter(
+        article => article.isPublished && article.id !== articleId
+      );
 
-  // Requête pour les articles
-  const articlesQuery = `*[_type == "newsArticle" && ${filterString}] | order(publishedAt desc) [${offset}...${offset + limit}] {
-    ${NEWS_FIELDS}
-  }`;
+      // Prioriser par catégorie
+      if (category) {
+        const categoryArticles = relatedArticles.filter(
+          article => article.category === category
+        );
+        const otherArticles = relatedArticles.filter(
+          article => article.category !== category
+        );
+        relatedArticles = [...categoryArticles, ...otherArticles];
+      }
 
-  // Requête pour le total
-  const countQuery = `count(*[_type == "newsArticle" && ${filterString}])`;
+      // Prioriser par tags communs
+      if (tags && tags.length > 0) {
+        relatedArticles.sort((a, b) => {
+          const commonTagsA = a.tags?.filter(tag => tags.includes(tag)).length || 0;
+          const commonTagsB = b.tags?.filter(tag => tags.includes(tag)).length || 0;
+          return commonTagsB - commonTagsA;
+        });
+      }
 
-  try {
-    const [articles, total] = await Promise.all([
-      client.fetch<NewsArticle[]>(articlesQuery),
-      client.fetch<number>(countQuery),
-    ]);
+      return relatedArticles.slice(0, limit);
+    } catch {
+      return [];
+    }
+  }
 
-    return {
-      articles,
-      total,
-      hasMore: offset + limit < total,
-    };
-  } catch (error) {
-    console.error("Erreur lors de la récupération des actualités:", error);
-    throw new Error("Impossible de récupérer les actualités");
+  /**
+   * Récupère les catégories d'actualités disponibles
+   */
+  static async getNewsCategories(): Promise<NewsCategory[]> {
+    try {
+      const categories = Array.from(
+        new Set(STATIC_NEWS.filter(article => article.isPublished).map(article => article.category))
+      );
+      return categories as NewsCategory[];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Récupère tous les tags disponibles
+   */
+  static async getNewsTags(): Promise<string[]> {
+    try {
+      const allTags = STATIC_NEWS
+        .filter(article => article.isPublished)
+        .flatMap(article => article.tags || []);
+      
+      return Array.from(new Set(allTags)).sort();
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Recherche d'articles
+   */
+  static async searchNewsArticles(
+    query: string,
+    filters?: {
+      category?: NewsCategory;
+      tags?: string[];
+      limit?: number;
+    }
+  ): Promise<NewsArticle[]> {
+    return this.getNewsArticles({
+      search: query,
+      ...filters,
+    });
+  }
+
+  /**
+   * Récupère les slugs des articles pour generateStaticParams
+   */
+  static async getNewsArticleSlugs(): Promise<string[]> {
+    try {
+      return STATIC_NEWS
+        .filter(article => article.isPublished)
+        .map(article => article.slug);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Génère un slug à partir du titre
+   */
+  static generateSlug(title: string): string {
+    return title
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Supprime les accents
+      .replace(/[^a-z0-9\s-]/g, "") // Supprime les caractères spéciaux
+      .replace(/\s+/g, "-") // Remplace les espaces par des tirets
+      .replace(/-+/g, "-") // Supprime les tirets multiples
+      .trim();
+  }
+
+  /**
+   * Formate la date d'un article
+   */
+  static formatDate(date: Date, locale: string = "fr-FR"): string {
+    return new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(date);
+  }
+
+  /**
+   * Calcule le temps de lecture estimé
+   */
+  static calculateReadingTime(content: string): number {
+    // Estimation basée sur 200 mots par minute
+    const wordsPerMinute = 200;
+    const wordCount = content.split(/\s+/).length;
+    return Math.ceil(wordCount / wordsPerMinute);
   }
 }
 
-/**
- * Récupère un article par son slug
- */
-export async function getNewsArticleBySlug(
-  slug: string
-): Promise<NewsArticle | null> {
-  const query = `*[_type == "newsArticle" && slug.current == "${slug}" && ${PUBLISHED_FILTER}][0] {
-    ${NEWS_FIELDS}
-  }`;
-
-  try {
-    const article = await client.fetch<NewsArticle | null>(query);
-    return article;
-  } catch (error) {
-    console.error("Erreur lors de la récupération de l'article:", error);
-    return null;
-  }
-}
-
-/**
- * Récupère les articles récents pour la page d'accueil
- */
-export async function getRecentNewsArticles(
-  limit: number = 3
-): Promise<NewsArticle[]> {
-  const query = `*[_type == "newsArticle" && ${PUBLISHED_FILTER}] | order(publishedAt desc) [0...${limit}] {
-    ${NEWS_FIELDS}
-  }`;
-
-  try {
-    return await client.fetch<NewsArticle[]>(query);
-  } catch (error) {
-    console.error(
-      "Erreur lors de la récupération des actualités récentes:",
-      error
-    );
-    return [];
-  }
-}
-
-/**
- * Récupère les articles liés par catégorie ou tags
- */
-export async function getRelatedNewsArticles(
-  currentArticleId: string,
-  category?: NewsCategory | null,
-  tags: string[] | null = [],
-  limit: number = 3
-): Promise<NewsArticle[]> {
-  // Vérifications de sécurité
-  if (!currentArticleId) {
-    console.warn("getRelatedNewsArticles: currentArticleId is required");
-    return [];
-  }
-
-  // Assurer que tags est un array valide
-  const safeTags = Array.isArray(tags) ? tags : [];
-
-  let relatedFilters = [PUBLISHED_FILTER, `_id != "${currentArticleId}"`];
-
-  // Priorité aux articles de la même catégorie
-  if (category) {
-    relatedFilters.push(`category == "${category}"`);
-  }
-
-  // Ou articles avec des tags similaires
-  if (safeTags.length > 0) {
-    const tagFilters = safeTags.map(tag => `"${tag}" in tags`).join(" || ");
-    relatedFilters = [
-      PUBLISHED_FILTER,
-      `_id != "${currentArticleId}"`,
-      `(category == "${category || ""}" || (${tagFilters}))`,
-    ];
-  }
-
-  const filterString = relatedFilters.join(" && ");
-
-  const query = `*[_type == "newsArticle" && ${filterString}] | order(publishedAt desc) [0...${limit}] {
-    ${NEWS_FIELDS}
-  }`;
-
-  try {
-    const result = await client.fetch<NewsArticle[]>(query);
-    return Array.isArray(result) ? result : [];
-  } catch (error) {
-    console.error("Erreur lors de la récupération des articles liés:", error);
-    return [];
-  }
-}
-
-/**
- * Récupère toutes les catégories utilisées
- */
-export async function getNewsCategories(): Promise<
-  { category: NewsCategory; count: number }[]
-> {
-  const query = `*[_type == "newsArticle" && ${PUBLISHED_FILTER}] {
-    category
-  } | {
-    "category": category,
-    "count": count(*)
-  } | order(count desc)`;
-
-  try {
-    return await client.fetch(query);
-  } catch (error) {
-    console.error("Erreur lors de la récupération des catégories:", error);
-    return [];
-  }
-}
-
-/**
- * Récupère tous les tags utilisés
- */
-export async function getNewsTags(): Promise<{ tag: string; count: number }[]> {
-  const query = `*[_type == "newsArticle" && ${PUBLISHED_FILTER}] {
-    tags
-  } | {
-    "tag": tags[],
-    "count": count(*)
-  } | order(count desc)`;
-
-  try {
-    return await client.fetch(query);
-  } catch (error) {
-    console.error("Erreur lors de la récupération des tags:", error);
-    return [];
-  }
-}
-
-/**
- * Recherche d'articles avec suggestions
- */
-export async function searchNewsArticles(
-  query: string,
-  limit: number = 10
-): Promise<NewsArticle[]> {
-  if (!query.trim()) return [];
-
-  const searchQuery = `*[_type == "newsArticle" && ${PUBLISHED_FILTER} && (
-    title match "${query}*" || 
-    excerpt match "${query}*" || 
-    pt::text(content) match "${query}*" ||
-    "${query}" in tags
-  )] | order(publishedAt desc) [0...${limit}] {
-    ${NEWS_FIELDS}
-  }`;
-
-  try {
-    return await client.fetch<NewsArticle[]>(searchQuery);
-  } catch (error) {
-    console.error("Erreur lors de la recherche d'articles:", error);
-    return [];
-  }
-}
-
-/**
- * Récupère les slugs pour la génération statique
- */
-export async function getNewsArticleSlugs(): Promise<{ slug: string }[]> {
-  const query = `*[_type == "newsArticle" && ${PUBLISHED_FILTER}] {
-    "slug": slug.current
-  }`;
-
-  try {
-    return await client.fetch(query);
-  } catch (error) {
-    console.error("Erreur lors de la récupération des slugs:", error);
-    return [];
-  }
-}
+// Fonctions utilitaires pour les composants
+export const getNewsArticleBySlug = NewsService.getNewsArticleBySlug;
+export const getNewsArticles = NewsService.getNewsArticles;
+export const getRecentNewsArticles = NewsService.getRecentNewsArticles;
+export const getRelatedNewsArticles = NewsService.getRelatedNewsArticles;
+export const getNewsCategories = NewsService.getNewsCategories;
+export const getNewsTags = NewsService.getNewsTags;
+export const searchNewsArticles = NewsService.searchNewsArticles;
+export const getNewsArticleSlugs = NewsService.getNewsArticleSlugs;

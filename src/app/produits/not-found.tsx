@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getProducts } from "@/lib/services/product-service";
+import { Product } from "@/types/oia";
 
 export default async function ProductNotFound() {
   // Récupérer quelques produits pour les suggestions
-  let suggestedProducts = [];
+  let suggestedProducts: Product[] = [];
   try {
     const products = await getProducts();
     suggestedProducts = products.slice(0, 4);

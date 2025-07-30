@@ -33,12 +33,7 @@ export const metadata: Metadata = {
   },
 };
 
-interface ArchivePageProps {
-  searchParams: Promise<{
-    year?: string;
-    month?: string;
-  }>;
-}
+interface ArchivePageProps {}
 
 // Fonction pour organiser les articles par année et mois
 function organizeArticlesByDate(articles: NewsArticle[]) {
@@ -80,26 +75,15 @@ function getMonthName(month: string): string {
   return months[parseInt(month, 10) - 1] || month;
 }
 
-export default async function ArchivesPage({ searchParams }: ArchivePageProps) {
-  const { year, month } = await searchParams;
+export default async function ArchivesPage({}: ArchivePageProps) {
 
   // Récupérer tous les articles pour les organiser
-  const { articles } = await getNewsArticles({ limit: 1000 });
+  const articles = await getNewsArticles({ limit: 1000 });
   const organizedArticles = organizeArticlesByDate(articles);
-
-  // Si une année et un mois sont sélectionnés, filtrer les articles
-  const filteredArticles =
-    year && month ? organizedArticles[year]?.[month] || [] : [];
 
   const years = Object.keys(organizedArticles).sort(
     (a, b) => parseInt(b) - parseInt(a)
   );
-  const currentYear = year || years[0];
-  const months = currentYear
-    ? Object.keys(organizedArticles[currentYear] || {}).sort(
-        (a, b) => parseInt(b) - parseInt(a)
-      )
-    : [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-orange-50">
@@ -182,10 +166,6 @@ export default async function ArchivesPage({ searchParams }: ArchivePageProps) {
                   <CardContent>
                     <div className="space-y-4">
                       {years.map(yearKey => {
-                        const yearMonths = Object.keys(
-                          organizedArticles[yearKey]
-                        ).sort((a, b) => parseInt(b) - parseInt(a));
-                        const isCurrentYear = yearKey === currentYear;
 
                         return (
                           <div key={yearKey} className="space-y-2">
@@ -206,21 +186,16 @@ export default async function ArchivesPage({ searchParams }: ArchivePageProps) {
                             </div>
 
                             <div className="space-y-1">
-                              {yearMonths.map(monthKey => {
+                              {Object.keys(organizedArticles[yearKey])
+                                .sort((a, b) => parseInt(b) - parseInt(a))
+                                .map(monthKey => {
                                 const monthArticles =
                                   organizedArticles[yearKey][monthKey];
-                                const isSelected =
-                                  year === yearKey && month === monthKey;
 
                                 return (
-                                  <Link
+                                  <div
                                     key={`${yearKey}-${monthKey}`}
-                                    href={`/actualites/archives?year=${yearKey}&month=${monthKey}`}
-                                    className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
-                                      isSelected
-                                        ? "bg-blue-100 font-medium text-blue-700"
-                                        : "text-gray-600 hover:bg-gray-100"
-                                    }`}
+                                    className="block rounded-lg px-3 py-2 text-sm text-gray-600"
                                   >
                                     <div className="flex items-center justify-between">
                                       <span>{getMonthName(monthKey)}</span>
@@ -228,7 +203,7 @@ export default async function ArchivesPage({ searchParams }: ArchivePageProps) {
                                         {monthArticles.length}
                                       </span>
                                     </div>
-                                  </Link>
+                                  </div>
                                 );
                               })}
                             </div>
@@ -243,144 +218,79 @@ export default async function ArchivesPage({ searchParams }: ArchivePageProps) {
 
             {/* Content */}
             <div className="lg:col-span-3">
-              {year && month ? (
-                // Affichage des articles pour un mois spécifique
-                <>
-                  <FadeIn direction="up" delay={0.2}>
-                    <div className="mb-8">
-                      <h2 className="mb-4 text-2xl font-bold text-gray-900">
-                        {getMonthName(month)} {year}
-                      </h2>
-                      <p className="text-gray-600">
-                        {filteredArticles.length} article
-                        {filteredArticles.length > 1 ? "s" : ""} publié
-                        {filteredArticles.length > 1 ? "s" : ""} ce mois-ci
-                      </p>
-                    </div>
-                  </FadeIn>
+              <FadeIn direction="up" delay={0.2}>
+                <div className="mb-8">
+                  <h2 className="mb-4 text-2xl font-bold text-gray-900">
+                    Vue d'ensemble des archives
+                  </h2>
+                  <p className="text-gray-600">
+                    Explorez nos archives d'actualités organisées par année
+                  </p>
+                </div>
+              </FadeIn>
 
-                  {filteredArticles.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      {filteredArticles.map((article, index) => (
-                        <FadeIn
-                          key={article.id}
-                          direction="up"
-                          delay={0.1 * (index % 4)}
-                        >
-                          <NewsCard article={article} showExcerpt />
-                        </FadeIn>
-                      ))}
-                    </div>
-                  ) : (
-                    <FadeIn direction="up" delay={0.3}>
-                      <Card className="border-0 shadow-md">
-                        <CardContent className="p-12 text-center">
-                          <div className="mb-4 flex justify-center">
-                            <div className="rounded-full bg-gray-100 p-4">
-                              <Calendar className="h-8 w-8 text-gray-400" />
-                            </div>
-                          </div>
-                          <h3 className="mb-2 text-xl font-semibold">
-                            Aucun article trouvé
-                          </h3>
-                          <p className="mb-4 text-gray-600">
-                            Aucun article n'a été publié en{" "}
-                            {getMonthName(month)} {year}.
-                          </p>
-                          <Link href="/actualites/archives">
-                            <Button variant="outline">
-                              Voir toutes les archives
-                            </Button>
-                          </Link>
-                        </CardContent>
-                      </Card>
-                    </FadeIn>
-                  )}
-                </>
-              ) : (
-                // Vue d'ensemble des archives
-                <>
-                  <FadeIn direction="up" delay={0.2}>
-                    <div className="mb-8">
-                      <h2 className="mb-4 text-2xl font-bold text-gray-900">
-                        Vue d'ensemble des archives
-                      </h2>
-                      <p className="text-gray-600">
-                        Sélectionnez une période dans la navigation pour
-                        explorer nos actualités
-                      </p>
-                    </div>
+              <div className="space-y-8">
+                {years.slice(0, 3).map((yearKey, yearIndex) => (
+                  <FadeIn
+                    key={yearKey}
+                    direction="up"
+                    delay={0.1 * yearIndex}
+                  >
+                    <Card className="border-0 shadow-md">
+                      <CardHeader>
+                        <CardTitle className="flex items-center justify-between">
+                          <span>{yearKey}</span>
+                          <Badge variant="outline">
+                            {Object.values(
+                              organizedArticles[yearKey]
+                            ).reduce(
+                              (total, monthArticles) =>
+                                total + monthArticles.length,
+                              0
+                            )}{" "}
+                            articles
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                          {Object.keys(organizedArticles[yearKey])
+                            .sort((a, b) => parseInt(b) - parseInt(a))
+                            .map(monthKey => {
+                              const monthArticles =
+                                organizedArticles[yearKey][monthKey];
+                              return (
+                                <div
+                                  key={`${yearKey}-${monthKey}`}
+                                  className="rounded-lg border border-gray-200 p-3 text-center"
+                                >
+                                  <div className="text-sm font-medium text-gray-900">
+                                    {getMonthName(monthKey)}
+                                  </div>
+                                  <div className="text-xs text-gray-500">
+                                    {monthArticles.length} article
+                                    {monthArticles.length > 1 ? "s" : ""}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </CardContent>
+                    </Card>
                   </FadeIn>
+                ))}
+              </div>
 
-                  <div className="space-y-8">
-                    {years.slice(0, 3).map((yearKey, yearIndex) => (
-                      <FadeIn
-                        key={yearKey}
-                        direction="up"
-                        delay={0.1 * yearIndex}
-                      >
-                        <Card className="border-0 shadow-md">
-                          <CardHeader>
-                            <CardTitle className="flex items-center justify-between">
-                              <span>{yearKey}</span>
-                              <Badge variant="outline">
-                                {Object.values(
-                                  organizedArticles[yearKey]
-                                ).reduce(
-                                  (total, monthArticles) =>
-                                    total + monthArticles.length,
-                                  0
-                                )}{" "}
-                                articles
-                              </Badge>
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                              {Object.keys(organizedArticles[yearKey])
-                                .sort((a, b) => parseInt(b) - parseInt(a))
-                                .map(monthKey => {
-                                  const monthArticles =
-                                    organizedArticles[yearKey][monthKey];
-                                  return (
-                                    <Link
-                                      key={`${yearKey}-${monthKey}`}
-                                      href={`/actualites/archives?year=${yearKey}&month=${monthKey}`}
-                                      className="rounded-lg border border-gray-200 p-3 text-center transition-all hover:border-blue-300 hover:bg-blue-50"
-                                    >
-                                      <div className="text-sm font-medium text-gray-900">
-                                        {getMonthName(monthKey)}
-                                      </div>
-                                      <div className="text-xs text-gray-500">
-                                        {monthArticles.length} article
-                                        {monthArticles.length > 1 ? "s" : ""}
-                                      </div>
-                                    </Link>
-                                  );
-                                })}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </FadeIn>
-                    ))}
+              {years.length > 3 && (
+                <FadeIn direction="up" delay={0.4}>
+                  <div className="mt-8 text-center">
+                    <p className="mb-4 text-gray-600">
+                      Et {years.length - 3} année
+                      {years.length - 3 > 1 ? "s" : ""} supplémentaire
+                      {years.length - 3 > 1 ? "s" : ""} d'archives
+                    </p>
                   </div>
-
-                  {years.length > 3 && (
-                    <FadeIn direction="up" delay={0.4}>
-                      <div className="mt-8 text-center">
-                        <p className="mb-4 text-gray-600">
-                          Et {years.length - 3} année
-                          {years.length - 3 > 1 ? "s" : ""} supplémentaire
-                          {years.length - 3 > 1 ? "s" : ""} d'archives
-                        </p>
-                        <Button variant="outline">
-                          <Clock className="mr-2 h-4 w-4" />
-                          Voir toutes les années
-                        </Button>
-                      </div>
-                    </FadeIn>
-                  )}
-                </>
+                </FadeIn>
               )}
             </div>
           </div>

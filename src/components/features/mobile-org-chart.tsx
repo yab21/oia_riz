@@ -24,9 +24,8 @@ import {
 import {
   getOrganizationHierarchy,
   organizationUtils,
-  type OrganizationHierarchy,
 } from "@/lib/services/organization-service";
-import { type OrgMember } from "@/types/oia";
+import { type OrganizationMember } from "@/types/oia";
 
 // Animation constants optimized for mobile
 const MOBILE_ANIMATION_CONSTANTS = {
@@ -86,8 +85,8 @@ const mobileMemberCardVariants = {
 };
 
 interface MobileMemberCardProps {
-  member: OrgMember;
-  onClick: (member: OrgMember) => void;
+  member: OrganizationMember;
+  onClick: (member: OrganizationMember) => void;
   index: number;
 }
 
@@ -108,10 +107,9 @@ function MobileMemberCard({ member, onClick, index }: MobileMemberCardProps) {
         <CardContent className="p-3">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 flex-shrink-0">
-              <AvatarImage src={member.photo} alt={member.name} />
+              <AvatarImage src={member.avatar} alt={member.name} />
               <AvatarFallback className="bg-green-100 text-sm font-semibold text-green-700">
-                {member.firstName?.[0]}
-                {member.lastName?.[0]}
+                {member.name.split(' ').map(n => n[0]).join('')}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
@@ -119,7 +117,7 @@ function MobileMemberCard({ member, onClick, index }: MobileMemberCardProps) {
                 {member.name}
               </h4>
               <p className="truncate text-xs text-gray-600">
-                {member.position}
+                {member.role}
               </p>
               {member.region && (
                 <div className="mt-1 flex items-center gap-1">
@@ -139,11 +137,11 @@ function MobileMemberCard({ member, onClick, index }: MobileMemberCardProps) {
 
 interface MobileAccordionLevelProps {
   title: string;
-  members: OrgMember[];
+  members: OrganizationMember[];
   level: string;
   isExpanded: boolean;
   onToggle: () => void;
-  onMemberClick: (member: OrgMember) => void;
+  onMemberClick: (member: OrganizationMember) => void;
   memberCount: number;
 }
 
@@ -222,7 +220,7 @@ function MobileAccordionLevel({
 }
 
 interface MobileMemberModalProps {
-  member: OrgMember | null;
+  member: OrganizationMember | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -269,19 +267,18 @@ function MobileMemberModal({
                 <div className="flex items-center gap-3">
                   <Avatar className="h-14 w-14 flex-shrink-0">
                     <AvatarImage
-                      src={member.photo?.asset?.url}
+                      src={member.avatar}
                       alt={member.name}
                     />
                     <AvatarFallback className="bg-green-100 text-lg font-semibold text-green-700">
-                      {member.firstName?.[0]}
-                      {member.lastName?.[0]}
+                      {member.name.split(' ').map(n => n[0]).join('')}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <h3 className="text-base font-semibold text-gray-900">
                       {member.name}
                     </h3>
-                    <p className="text-sm text-gray-600">{member.position}</p>
+                    <p className="text-sm text-gray-600">{member.role}</p>
                     <Badge variant="secondary" className="mt-1 text-xs">
                       {organizationUtils.getLevelLabel(member.level)}
                     </Badge>
@@ -333,12 +330,12 @@ function MobileMemberModal({
                     </div>
                   )}
 
-                  {member.startDate && (
+                  {member.joinedDate && (
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar className="h-4 w-4 flex-shrink-0 text-gray-400" />
                       <span className="text-gray-600">
                         En poste depuis{" "}
-                        {new Date(member.startDate).toLocaleDateString(
+                        {new Date(member.joinedDate).toLocaleDateString(
                           "fr-FR",
                           {
                             month: "long",
@@ -359,7 +356,7 @@ function MobileMemberModal({
 }
 
 export default function MobileOrgChart() {
-  const [hierarchy, setHierarchy] = useState<OrganizationHierarchy | null>(
+  const [hierarchy, setHierarchy] = useState<{ [level: string]: OrganizationMember[] } | null>(
     null
   );
   const [loading, setLoading] = useState(true);
@@ -367,7 +364,7 @@ export default function MobileOrgChart() {
   const [expandedLevels, setExpandedLevels] = useState<Set<string>>(
     new Set(["president"])
   );
-  const [selectedMember, setSelectedMember] = useState<OrgMember | null>(null);
+  const [selectedMember, setSelectedMember] = useState<OrganizationMember | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
@@ -399,7 +396,7 @@ export default function MobileOrgChart() {
     });
   };
 
-  const handleMemberClick = (member: OrgMember) => {
+  const handleMemberClick = (member: OrganizationMember) => {
     setSelectedMember(member);
     setIsModalOpen(true);
   };

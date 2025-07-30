@@ -29,29 +29,12 @@ export const metadata: Metadata = {
   },
 };
 
-interface ComparisonPageProps {
-  searchParams: Promise<{
-    products?: string; // IDs des produits séparés par des virgules
-  }>;
-}
+interface ComparisonPageProps {}
 
-export default async function ComparisonPage({
-  searchParams,
-}: ComparisonPageProps) {
-  const { products: productIds } = await searchParams;
-
+export default async function ComparisonPage({}: ComparisonPageProps) {
   // Récupérer tous les produits disponibles
   const allProducts = await getProducts({});
 
-  // Si des produits sont pré-sélectionnés via l'URL
-  const preSelectedProducts = productIds
-    ? allProducts.filter(product => productIds.split(",").includes(product.id))
-    : [];
-
-  const handleDownloadComparison = async (selectedProducts: any[]) => {
-    // Cette fonction sera gérée par le composant ProductPDFGenerator
-    console.log("Téléchargement de la comparaison pour:", selectedProducts);
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-orange-50">
@@ -176,7 +159,6 @@ export default async function ComparisonPage({
             <ProductComparison
               products={allProducts}
               maxComparisons={3}
-              onDownloadComparison={handleDownloadComparison}
             />
           </Suspense>
 

@@ -50,8 +50,8 @@ function OrgChartSkeleton() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="text-center">
-              <div className="mx-auto mb-2 h-8 w-16 animate-pulse rounded bg-[#648528]/30"></div>
-              <div className="mx-auto h-4 w-20 animate-pulse rounded bg-[#648528]/30"></div>
+              <div className="mx-auto mb-2 h-8 w-16 animate-pulse rounded bg-[#648528]/30" />
+              <div className="mx-auto h-4 w-20 animate-pulse rounded bg-[#648528]/30" />
             </div>
           ))}
         </div>
@@ -64,8 +64,8 @@ function OrgChartSkeleton() {
           className="rounded-lg border border-[#648528]/20 bg-[#f1f1e5]/95 p-6 shadow-sm backdrop-blur-sm"
         >
           <div className="mb-4 flex items-center gap-3">
-            <div className="h-6 w-8 animate-pulse rounded bg-[#648528]/30"></div>
-            <div className="h-6 w-32 animate-pulse rounded bg-[#648528]/30"></div>
+            <div className="h-6 w-8 animate-pulse rounded bg-[#648528]/30" />
+            <div className="h-6 w-32 animate-pulse rounded bg-[#648528]/30" />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(3)].map((_, j) => (
@@ -74,10 +74,10 @@ function OrgChartSkeleton() {
                 className="rounded-lg border border-[#648528]/20 p-4"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 animate-pulse rounded-full bg-[#648528]/30"></div>
+                  <div className="h-12 w-12 animate-pulse rounded-full bg-[#648528]/30" />
                   <div className="flex-1">
-                    <div className="mb-2 h-4 w-24 animate-pulse rounded bg-[#648528]/30"></div>
-                    <div className="h-3 w-32 animate-pulse rounded bg-[#648528]/30"></div>
+                    <div className="mb-2 h-4 w-24 animate-pulse rounded bg-[#648528]/30" />
+                    <div className="h-3 w-32 animate-pulse rounded bg-[#648528]/30" />
                   </div>
                 </div>
               </div>

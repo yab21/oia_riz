@@ -26,6 +26,7 @@ export interface Address {
 export interface Product {
   id: string;
   name: string;
+  slug?: string;
   description: string;
   longDescription?: string;
   category: ProductCategory;
@@ -42,7 +43,7 @@ export interface ProductFormat {
   id: string;
   weight: number;
   unit: "kg" | "g";
-  packaging: "sac" | "boite" | "sachet";
+  packaging: string; // Plus flexible pour les descriptions
   price?: number;
   currency?: "XOF" | "EUR" | "USD";
 }
@@ -62,8 +63,8 @@ export interface NutritionalInfo {
   carbohydrates: number;
   fat: number;
   fiber: number;
-  vitamins?: Record<string, number>;
-  minerals?: Record<string, number>;
+  vitamins?: string[]; // Plus simple pour affichage
+  minerals?: string[]; // Plus simple pour affichage
 }
 
 export interface ProductImage {
@@ -90,11 +91,23 @@ export interface NewsArticle {
   featuredImage?: string;
   author: Author;
   category: NewsCategory;
-  tags: string[];
+  tags?: string[];
   publishedAt: Date;
   updatedAt: Date;
   isPublished: boolean;
-  seo: SEOMetadata;
+  isFeatured?: boolean;
+  location?: string;
+  eventDate?: {
+    start: Date;
+    end: Date;
+  };
+  images?: {
+    id: string;
+    url: string;
+    alt: string;
+    caption?: string;
+  }[];
+  seo?: SEOMetadata;
 }
 
 export interface Author {
@@ -120,23 +133,29 @@ export interface SEOMetadata {
   canonical?: string;
 }
 
-export interface OrgMember {
+export interface OrganizationMember {
   id: string;
   name: string;
-  firstName: string;
-  lastName: string;
-  position: string;
-  level: OrganizationLevel;
-  region?: string;
+  role: string;
+  level: string;
+  department: string;
   bio?: string;
+  avatar?: string;
   photo?: string;
   email?: string;
+  phone?: string;
   contact?: {
     email?: string;
     phone?: string;
   };
-  startDate: Date;
+  socialLinks?: {
+    linkedin?: string;
+    twitter?: string;
+    facebook?: string;
+  };
   isActive: boolean;
+  joinedDate: Date;
+  region?: string;
 }
 
 export type OrganizationLevel =

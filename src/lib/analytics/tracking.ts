@@ -11,6 +11,17 @@ import {
   type EventParams,
 } from "./config";
 
+// Helper function to filter out undefined values
+function filterUndefinedValues(obj: Record<string, any>): Record<string, any> {
+  const filtered: Record<string, any> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (value !== undefined) {
+      filtered[key] = value;
+    }
+  }
+  return filtered;
+}
+
 // Classe principale pour le tracking analytics
 export class AnalyticsTracker {
   private static instance: AnalyticsTracker;
@@ -52,12 +63,17 @@ export class AnalyticsTracker {
 
     // Vercel Analytics
     if (analyticsConfig.vercel.enabled) {
-      track(event, {
-        category,
+      const trackData: Record<string, any> = {
         label,
         value,
         ...custom_parameters,
-      });
+      };
+      
+      if (category) {
+        trackData.category = category;
+      }
+      
+      track(event, trackData);
     }
 
     if (analyticsConfig.vercel.debug) {
@@ -84,11 +100,11 @@ export class AnalyticsTracker {
     this.trackEvent(eventMap[action], {
       category: "products",
       label: productData.productName,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         product_id: productData.productId,
         product_category: productData.category,
         product_format: productData.format || "unknown",
-      },
+      }),
     });
   }
 
@@ -111,11 +127,11 @@ export class AnalyticsTracker {
     this.trackEvent(eventMap[action], {
       category: "news",
       label: newsData.articleTitle || newsData.searchQuery,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         article_id: newsData.articleId,
         search_query: newsData.searchQuery,
         share_method: newsData.shareMethod,
-      },
+      }),
     });
   }
 
@@ -137,11 +153,11 @@ export class AnalyticsTracker {
     this.trackEvent(eventMap[action], {
       category: "organization",
       label: orgData.memberName,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         member_id: orgData.memberId,
         member_level: orgData.memberLevel,
         view_type: orgData.viewType,
-      },
+      }),
     });
   }
 
@@ -164,10 +180,10 @@ export class AnalyticsTracker {
     this.trackEvent(eventMap[action], {
       category: "contact",
       label: contactData.subject || contactData.formType,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         form_type: contactData.formType,
         error_message: contactData.errorMessage,
-      },
+      }),
     });
   }
 
@@ -176,10 +192,10 @@ export class AnalyticsTracker {
     this.trackEvent(analyticsConfig.events.navigation, {
       category: "navigation",
       label: destination,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         destination,
         source: source || "unknown",
-      },
+      }),
     });
   }
 
@@ -188,11 +204,11 @@ export class AnalyticsTracker {
     this.trackEvent(analyticsConfig.events.fileDownload, {
       category: "engagement",
       label: fileName,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         file_name: fileName,
         file_type: fileType,
         download_source: source,
-      },
+      }),
     });
   }
 
@@ -201,10 +217,10 @@ export class AnalyticsTracker {
     this.trackEvent(analyticsConfig.events.externalLink, {
       category: "engagement",
       label: linkText || url,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         external_url: url,
         link_text: linkText,
-      },
+      }),
     });
   }
 
@@ -218,10 +234,10 @@ export class AnalyticsTracker {
       category: "engagement",
       label: `${percentage}%`,
       value: percentage,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         page,
         scroll_percentage: percentage,
-      },
+      }),
     });
   }
 
@@ -254,7 +270,7 @@ export class AnalyticsTracker {
     this.trackEvent(analyticsConfig.events.errorOccurred, {
       category: "errors",
       label: type,
-      custom_parameters: {
+      custom_parameters: filterUndefinedValues({
         error_type: type,
         error_message: errorData.message || errorData.reason,
         error_filename: errorData.filename,
@@ -263,7 +279,7 @@ export class AnalyticsTracker {
         user_agent: navigator.userAgent,
         url: window.location.href,
         timestamp: new Date().toISOString(),
-      },
+      }),
     });
 
     // Envoyer aussi à l'endpoint d'erreurs si configuré
@@ -297,10 +313,10 @@ export class AnalyticsTracker {
         this.trackEvent(analyticsConfig.events.timeOnPage, {
           category: "engagement",
           value: Math.round(timeSpent / 1000), // en secondes
-          custom_parameters: {
+          custom_parameters: filterUndefinedValues({
             page: window.location.pathname,
             time_spent_seconds: Math.round(timeSpent / 1000),
-          },
+          }),
         });
         isVisible = false;
       } else if (!document.hidden && !isVisible) {

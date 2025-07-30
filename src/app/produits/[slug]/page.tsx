@@ -12,6 +12,19 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { getProduct, getRelatedProducts } from "@/lib/services/product-service";
 import { Product } from "@/types/oia";
 
+// Generate static params for static export
+export async function generateStaticParams() {
+  // Return static slugs pour le site statique
+  return [
+    { slug: 'riz-blanc-premium' },
+    { slug: 'riz-parfume-jasmin' },
+    { slug: 'riz-etuve-local' },
+    { slug: 'riz-complet-bio' },
+    { slug: 'riz-basmati-parfume' },
+    { slug: 'riz-rouge-complet' },
+  ];
+}
+
 interface ProductPageProps {
   params: Promise<{
     slug: string;

@@ -25,9 +25,8 @@ import {
 import {
   getOrganizationHierarchy,
   organizationUtils,
-  type OrganizationHierarchy,
 } from "@/lib/services/organization-service";
-import { type OrgMember } from "@/types/oia";
+import { type OrganizationMember } from "@/types/oia";
 
 // Animation constants
 const ANIMATION_CONSTANTS = {
@@ -92,7 +91,9 @@ const memberCardVariants = {
     y: 0,
     transition: {
       duration: ANIMATION_CONSTANTS.DURATION.NORMAL,
-      ease: ANIMATION_CONSTANTS.EASING.SPRING,
+      type: "spring" as const,
+      damping: 20,
+      stiffness: 300,
     },
   },
   hover: {
@@ -123,7 +124,9 @@ const modalVariants = {
     y: 0,
     transition: {
       duration: ANIMATION_CONSTANTS.DURATION.NORMAL,
-      ease: ANIMATION_CONSTANTS.EASING.SPRING,
+      type: "spring" as const,
+      damping: 20,
+      stiffness: 300,
     },
   },
   exit: {
@@ -149,8 +152,8 @@ const statsVariants = {
 };
 
 interface MemberCardProps {
-  member: OrgMember;
-  onClick: (member: OrgMember) => void;
+  member: OrganizationMember;
+  onClick: (member: OrganizationMember) => void;
   index: number;
 }
 
@@ -178,8 +181,8 @@ function MemberCard({ member, onClick, index }: MemberCardProps) {
               <Avatar className="h-12 w-12">
                 <AvatarImage src={member.photo} alt={member.name} />
                 <AvatarFallback className="bg-green-100 font-semibold text-green-700">
-                  {member.firstName?.[0]}
-                  {member.lastName?.[0]}
+                  {member.name?.split(' ')[0]?.[0]}
+                  {member.name?.split(' ')[1]?.[0]}
                 </AvatarFallback>
               </Avatar>
             </motion.div>
@@ -188,7 +191,7 @@ function MemberCard({ member, onClick, index }: MemberCardProps) {
                 {member.name}
               </h4>
               <p className="truncate text-sm text-gray-600">
-                {member.position}
+                {member.role}
               </p>
               {member.region && (
                 <div className="mt-1 flex items-center gap-1">
@@ -206,11 +209,11 @@ function MemberCard({ member, onClick, index }: MemberCardProps) {
 
 interface HierarchyLevelProps {
   title: string;
-  members: OrgMember[];
+  members: OrganizationMember[];
   level: string;
   isExpanded: boolean;
   onToggle: () => void;
-  onMemberClick: (member: OrgMember) => void;
+  onMemberClick: (member: OrganizationMember) => void;
   memberCount: number;
 }
 
@@ -314,7 +317,7 @@ function HierarchyLevel({
 }
 
 interface MemberModalProps {
-  member: OrgMember | null;
+  member: OrganizationMember | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -356,15 +359,15 @@ function MemberModal({ member, isOpen, onClose }: MemberModalProps) {
                   <Avatar className="h-16 w-16">
                     <AvatarImage src={member.photo} alt={member.name} />
                     <AvatarFallback className="bg-green-100 text-lg font-semibold text-green-700">
-                      {member.firstName?.[0]}
-                      {member.lastName?.[0]}
+                      {member.name?.split(' ')[0]?.[0]}
+                      {member.name?.split(' ')[1]?.[0]}
                     </AvatarFallback>
                   </Avatar>
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900">
                       {member.name}
                     </h3>
-                    <p className="text-gray-600">{member.position}</p>
+                    <p className="text-gray-600">{member.role}</p>
                     <Badge variant="secondary" className="mt-1">
                       {organizationUtils.getLevelLabel(member.level)}
                     </Badge>
@@ -416,12 +419,12 @@ function MemberModal({ member, isOpen, onClose }: MemberModalProps) {
                     </div>
                   )}
 
-                  {member.startDate && (
+                  {member.joinedDate && (
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
                         En poste depuis{" "}
-                        {new Date(member.startDate).toLocaleDateString(
+                        {new Date(member.joinedDate).toLocaleDateString(
                           "fr-FR",
                           {
                             month: "long",
@@ -442,15 +445,15 @@ function MemberModal({ member, isOpen, onClose }: MemberModalProps) {
 }
 
 export default function InteractiveOrgChart() {
-  const [hierarchy, setHierarchy] = useState<OrganizationHierarchy | null>(
+  const [hierarchy, setHierarchy] = useState<{ [level: string]: OrganizationMember[] } | null>(
     null
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedLevels, setExpandedLevels] = useState<Set<string>>(
-    new Set(["president"])
+    new Set(["governance"])
   );
-  const [selectedMember, setSelectedMember] = useState<OrgMember | null>(null);
+  const [selectedMember, setSelectedMember] = useState<OrganizationMember | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -483,7 +486,7 @@ export default function InteractiveOrgChart() {
     });
   };
 
-  const handleMemberClick = (member: OrgMember) => {
+  const handleMemberClick = (member: OrganizationMember) => {
     setSelectedMember(member);
     setIsModalOpen(true);
   };
@@ -509,38 +512,12 @@ export default function InteractiveOrgChart() {
     );
   }
 
-  const levels = [
-    {
-      key: "president",
-      title: "Président du Conseil d'Administration",
-      members: hierarchy.president,
-      level: "president-ca",
-    },
-    {
-      key: "bureau",
-      title: "Bureau Exécutif",
-      members: hierarchy.bureau,
-      level: "bureau-executif",
-    },
-    {
-      key: "membresCA",
-      title: "Membres du Conseil d'Administration",
-      members: hierarchy.membresCA,
-      level: "membre-ca",
-    },
-    {
-      key: "presidentsRegionaux",
-      title: "Présidents Régionaux",
-      members: hierarchy.presidentsRegionaux,
-      level: "president-regional",
-    },
-    {
-      key: "coordinateurs",
-      title: "Coordinateurs",
-      members: hierarchy.coordinateurs,
-      level: "coordinateur",
-    },
-  ];
+  const levels = Object.entries(hierarchy).map(([key, members]) => ({
+    key,
+    title: organizationUtils.getLevelLabel(key),
+    members,
+    level: key,
+  }));
 
   const totalMembers = levels.reduce(
     (sum, level) => sum + (level.members?.length || 0),

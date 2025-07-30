@@ -349,7 +349,7 @@ export function HeroCarousel() {
             exit="exit"
             transition={{
               duration: ANIMATION_CONSTANTS.DURATION.SLIDE_TRANSITION,
-              ease: ANIMATION_CONSTANTS.EASING,
+              ease: "easeOut",
             }}
             className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2"
           >
@@ -545,7 +545,7 @@ function ImageGrid({
                 transition={{
                   delay: 0.4 + index * 0.1,
                   duration: 0.6,
-                  ease: ANIMATION_CONSTANTS.EASING,
+                  ease: "easeOut",
                 }}
                 className={cn(
                   "relative overflow-hidden rounded-2xl shadow-2xl transition-transform duration-500 hover:scale-105 hover:rotate-0",
@@ -586,7 +586,7 @@ function ImageGrid({
                 transition={{
                   delay: 0.5 + index * 0.1,
                   duration: 0.6,
-                  ease: ANIMATION_CONSTANTS.EASING,
+                  ease: "easeOut",
                 }}
                 className={cn(
                   "relative overflow-hidden rounded-2xl shadow-2xl transition-transform duration-500 hover:scale-105 hover:rotate-0",

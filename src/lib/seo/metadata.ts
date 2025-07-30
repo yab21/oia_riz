@@ -134,7 +134,7 @@ export function createMetadata({
       ...defaultMetadata.openGraph,
       title: title || defaultMetadata.openGraph?.title,
       description: description || defaultMetadata.openGraph?.description,
-      type,
+      type: type as any,
       url: url ? `${siteConfig.url}${url}` : undefined,
       images: image
         ? [
@@ -261,11 +261,12 @@ export function createArticleMetadata({
         image,
         type: "article",
       }).openGraph,
+      type: "article",
       publishedTime,
       modifiedTime,
       authors: [author],
       tags,
-    },
+    } as any,
     keywords: [...siteConfig.keywords, ...tags],
   };
 }

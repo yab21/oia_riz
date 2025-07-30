@@ -1,172 +1,24 @@
-import { client } from "@/lib/sanity/client";
 import { Product, ProductCategory } from "@/types/oia";
+import { STATIC_PRODUCTS } from "@/data/products";
 
-// Mapping entre les catégories URL (kebab-case) et les catégories Sanity (Title Case)
+// Mapping entre les catégories URL (kebab-case) et les catégories d'affichage
 const CATEGORY_MAPPING: Record<string, string> = {
   "riz-blanc": "Riz Blanc",
-  "riz-parfume": "Riz Parfumé",
+  "riz-parfume": "Riz Parfumé", 
   "riz-etuve": "Riz Étuvé",
   "riz-complet": "Riz Complet",
   "riz-bio": "Riz Bio",
+  "riz-local": "Riz Local",
+  "riz-paddy": "Riz Paddy",
 };
 
-// Mapping inverse pour convertir de Sanity vers URL
+// Mapping inverse pour convertir vers URL
 const REVERSE_CATEGORY_MAPPING: Record<string, string> = Object.fromEntries(
   Object.entries(CATEGORY_MAPPING).map(([key, value]) => [value, key])
 );
 
-// Requêtes GROQ pour Sanity
-const PRODUCT_QUERY = `
-  *[_type == "product" && slug.current == $slug][0] {
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    longDescription,
-    category,
-    isActive,
-    "images": images[] {
-      _key,
-      "url": asset->url,
-      alt,
-      isPrimary,
-      order
-    },
-    formats[] {
-      _key,
-      weight,
-      unit,
-      packaging,
-      price,
-      currency
-    },
-    certifications[] {
-      _key,
-      name,
-      description,
-      "logo": logo.asset->url,
-      issuer,
-      validUntil
-    },
-    nutritionalInfo {
-      caloriesPer100g,
-      protein,
-      carbohydrates,
-      fat,
-      fiber,
-      vitamins,
-      minerals
-    },
-    _createdAt,
-    _updatedAt
-  }
-`;
-
-const PRODUCTS_QUERY = `
-  *[_type == "product" && isActive == true] | order(name asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    category,
-    "primaryImage": coalesce(
-      images[isPrimary == true][0],
-      images[0]
-    ) {
-      "url": asset->url,
-      alt
-    },
-    formats[0] {
-      weight,
-      unit,
-      packaging,
-      price,
-      currency
-    },
-    _createdAt
-  }
-`;
-
-const PRODUCTS_BY_CATEGORY_QUERY = `
-  *[_type == "product" && isActive == true && category == $category] | order(name asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    category,
-    "primaryImage": coalesce(
-      images[isPrimary == true][0],
-      images[0]
-    ) {
-      "url": asset->url,
-      alt
-    },
-    formats[0] {
-      weight,
-      unit,
-      packaging,
-      price,
-      currency
-    },
-    _createdAt
-  }
-`;
-
-const SEARCH_PRODUCTS_QUERY = `
-  *[_type == "product" && isActive == true && (
-    name match $searchTerm + "*" ||
-    description match $searchTerm + "*" ||
-    category match $searchTerm + "*"
-  )] | order(name asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    category,
-    "primaryImage": coalesce(
-      images[isPrimary == true][0],
-      images[0]
-    ) {
-      "url": asset->url,
-      alt
-    },
-    formats[0] {
-      weight,
-      unit,
-      packaging,
-      price,
-      currency
-    },
-    _createdAt
-  }
-`;
-
-const RELATED_PRODUCTS_QUERY = `
-  *[_type == "product" && isActive == true && category == $category && _id != $productId][0...4] | order(name asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    category,
-    "primaryImage": coalesce(
-      images[isPrimary == true][0],
-      images[0]
-    ) {
-      "url": asset->url,
-      alt
-    },
-    formats[0] {
-      weight,
-      unit,
-      packaging,
-      price,
-      currency
-    }
-  }
-`;
-
 /**
- * Service de gestion des produits
+ * Service de gestion des produits avec données statiques
  */
 export class ProductService {
   /**
@@ -174,57 +26,8 @@ export class ProductService {
    */
   static async getProduct(slug: string): Promise<Product | null> {
     try {
-      const product = await client.fetch(PRODUCT_QUERY, { slug });
-
-      if (!product) {
-        return null;
-      }
-
-      return {
-        id: product._id,
-        name: product.name,
-        description: product.description,
-        longDescription: product.longDescription,
-        category: product.category,
-        formats:
-          product.formats?.map((format: Record<string, unknown>) => ({
-            id: format._key,
-            weight: format.weight,
-            unit: format.unit,
-            packaging: format.packaging,
-            price: format.price,
-            currency: format.currency,
-          })) || [],
-        certifications:
-          product.certifications?.map((cert: Record<string, unknown>) => ({
-            id: cert._key,
-            name: cert.name,
-            description: cert.description,
-            logo: cert.logo,
-            issuer: cert.issuer,
-            validUntil: cert.validUntil
-              ? new Date(cert.validUntil as string)
-              : undefined,
-          })) || [],
-        nutritionalInfo: product.nutritionalInfo || {
-          caloriesPer100g: 0,
-          protein: 0,
-          carbohydrates: 0,
-          fat: 0,
-          fiber: 0,
-        },
-        images:
-          product.images?.map((image: Record<string, unknown>) => ({
-            id: image._key,
-            url: image.url,
-            alt: image.alt || product.name,
-            isPrimary: image.isPrimary || false,
-            order: image.order || 0,
-          })) || [],
-        isActive: product.isActive,
-        createdAt: new Date(product._createdAt as string),
-        updatedAt: new Date(product._updatedAt as string),
-      };
+      const product = STATIC_PRODUCTS.find(p => p.slug === slug);
+      return product || null;
     } catch {
       return null;
     }
@@ -239,60 +42,33 @@ export class ProductService {
     limit?: number;
   }): Promise<Product[]> {
     try {
-      let query = PRODUCTS_QUERY;
-      let params: Record<string, unknown> = {};
+      let products = STATIC_PRODUCTS.filter(p => p.isActive);
 
+      // Filtrage par catégorie
       if (filters?.category) {
-        query = PRODUCTS_BY_CATEGORY_QUERY;
-        // Convertir la catégorie URL vers le format Sanity
-        const sanityCategory =
-          CATEGORY_MAPPING[filters.category] || filters.category;
-        params.category = sanityCategory;
+        const sanityCategory = CATEGORY_MAPPING[filters.category] || filters.category;
+        products = products.filter(p => p.category === sanityCategory);
       }
 
+      // Filtrage par recherche
       if (filters?.search) {
-        query = SEARCH_PRODUCTS_QUERY;
-        params.searchTerm = filters.search;
+        const searchTerm = filters.search.toLowerCase();
+        products = products.filter(p => 
+          p.name.toLowerCase().includes(searchTerm) ||
+          p.description.toLowerCase().includes(searchTerm) ||
+          p.category.toLowerCase().includes(searchTerm)
+        );
       }
 
+      // Limitation du nombre de résultats
       if (filters?.limit) {
-        query += `[0...${filters.limit}]`;
+        products = products.slice(0, filters.limit);
       }
 
-      const products = await client.fetch(query, params);
+      // Tri par nom
+      products.sort((a, b) => a.name.localeCompare(b.name));
 
-      return products.map((product: Record<string, unknown>) => ({
-        id: product._id,
-        name: product.name,
-        slug: product.slug,
-        description: product.description,
-        category:
-          REVERSE_CATEGORY_MAPPING[product.category as string] ||
-          product.category,
-        formats: product.formats ? [product.formats] : [],
-        certifications: [],
-        nutritionalInfo: {
-          caloriesPer100g: 0,
-          protein: 0,
-          carbohydrates: 0,
-          fat: 0,
-          fiber: 0,
-        },
-        images: product.primaryImage
-          ? [
-              {
-                id: "primary",
-                url: (product.primaryImage as any).url,
-                alt: (product.primaryImage as any).alt || product.name,
-                isPrimary: true,
-                order: 0,
-              },
-            ]
-          : [],
-        isActive: true,
-        createdAt: new Date(product._createdAt as string),
-        updatedAt: new Date(product._createdAt as string),
-      }));
+      return products;
     } catch {
       return [];
     }
@@ -306,41 +82,14 @@ export class ProductService {
     category: ProductCategory
   ): Promise<Product[]> {
     try {
-      const products = await client.fetch(RELATED_PRODUCTS_QUERY, {
-        productId,
-        category,
-      });
+      const sanityCategory = CATEGORY_MAPPING[category] || category;
+      
+      const relatedProducts = STATIC_PRODUCTS
+        .filter(p => p.isActive && p.id !== productId && p.category === sanityCategory)
+        .slice(0, 4)
+        .sort((a, b) => a.name.localeCompare(b.name));
 
-      return products.map((product: Record<string, unknown>) => ({
-        id: product._id,
-        name: product.name,
-        slug: product.slug,
-        description: product.description,
-        category: product.category,
-        formats: product.formats ? [product.formats] : [],
-        certifications: [],
-        nutritionalInfo: {
-          caloriesPer100g: 0,
-          protein: 0,
-          carbohydrates: 0,
-          fat: 0,
-          fiber: 0,
-        },
-        images: product.primaryImage
-          ? [
-              {
-                id: "primary",
-                url: (product.primaryImage as any).url,
-                alt: (product.primaryImage as any).alt || product.name,
-                isPrimary: true,
-                order: 0,
-              },
-            ]
-          : [],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }));
+      return relatedProducts;
     } catch {
       return [];
     }
@@ -351,18 +100,16 @@ export class ProductService {
    */
   static async getProductCategories(): Promise<ProductCategory[]> {
     try {
-      const categories = await client.fetch(`
-        *[_type == "product" && isActive == true] {
-          category
-        } | order(category asc)
-      `);
+      const categories = Array.from(
+        new Set(STATIC_PRODUCTS.filter(p => p.isActive).map(p => p.category))
+      );
+      
+      // Convertir vers le format URL
+      const urlCategories = categories
+        .map(cat => REVERSE_CATEGORY_MAPPING[cat] || cat.toLowerCase().replace(/\s+/g, '-'))
+        .filter(Boolean);
 
-      const uniqueCategories = [
-        ...new Set(
-          categories.map((item: Record<string, unknown>) => item.category)
-        ),
-      ];
-      return uniqueCategories as ProductCategory[];
+      return urlCategories as ProductCategory[];
     } catch {
       return [];
     }

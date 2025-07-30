@@ -64,14 +64,14 @@ export function NewsCard({
         await navigator.share({
           title: article.title,
           text: article.excerpt,
-          url: `/actualites/${article.slug.current}`,
+          url: `/actualites/${article.slug}`,
         });
       } catch (error) {
         console.log("Partage annulé");
       }
     } else {
       // Fallback: copier l'URL
-      const url = `${window.location.origin}/actualites/${article.slug.current}`;
+      const url = `${window.location.origin}/actualites/${article.slug}`;
       await navigator.clipboard.writeText(url);
       // TODO: Ajouter une notification toast
     }
@@ -141,8 +141,8 @@ export function NewsCard({
             <div className="mb-2 flex items-center gap-4 text-sm text-[#648528]">
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                <time dateTime={article.publishedAt}>
-                  {formatDate(article.publishedAt)}
+                <time dateTime={article.publishedAt.toISOString()}>
+                  {formatDate(article.publishedAt.toISOString())}
                 </time>
               </div>
               {article.author && (
@@ -196,7 +196,7 @@ export function NewsCard({
               </div>
             )}
 
-            <Link href={`/actualites/${article.slug.current}`}>
+            <Link href={`/actualites/${article.slug}`}>
               <Button
                 variant="ghost"
                 className="group/btn h-auto p-0 font-medium text-[#648528] transition-colors duration-200 hover:text-[#253e0c]"

@@ -274,9 +274,9 @@ export function getCurrentPerformanceMetrics(): Record<string, number> {
     if (navigation) {
       metrics.TTFB = navigation.responseStart - navigation.requestStart;
       metrics.domContentLoaded =
-        navigation.domContentLoadedEventEnd - navigation.navigationStart;
+        navigation.domContentLoadedEventEnd - navigation.loadEventStart;
       metrics.loadComplete =
-        navigation.loadEventEnd - navigation.navigationStart;
+        navigation.loadEventEnd - navigation.loadEventStart;
     }
 
     // Paint Timing API

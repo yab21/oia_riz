@@ -118,7 +118,7 @@ export default function ResponsiveOrgChart() {
       opacity: 1,
       transition: {
         duration: shouldReduceMotion ? 0 : 0.3,
-        ease: "easeOut",
+        ease: "easeOut" as const,
       },
     },
   };
