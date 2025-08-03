@@ -53,7 +53,7 @@ const NewsCard = ({
           className="mb-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-2 text-white shadow-lg"
         >
           <Star className="h-4 w-4" />
-          <span className="font-semibold">Événement Majeur</span>
+          <span className="font-semibold">Événement majeur</span>
         </motion.div>
 
         <motion.h2
@@ -235,14 +235,14 @@ export default function ActualitesPage() {
   const actualites = [
     {
       id: 1,
-      title: "Assemblée Générale de l'OIA-RIZ",
+      title: "Assemblée générale de l'OIA-RIZ",
       date: "Du 19 au 22 janvier 2022",
       location: "Hôtel des Parlementaires, Yamoussoukro",
       description:
         "L'Organisation Interprofessionnelle Agricole de la filière Riz (OIA-RIZ) a tenu son Assemblée Générale annuelle à Yamoussoukro, réunissant les représentants des producteurs, transformateurs et distributeurs.",
       highlights: [
-        "L'élection des nouveaux membres du Conseil d'Administration",
-        "Le renouvellement du Président de l'OIA-RIZ, désormais confié à Monsieur Diabaté Mory",
+        "L'élection des nouveaux membres du Conseil d'Administration.",
+        "Le renouvellement du Président de l'OIA-RIZ, désormais confié à Monsieur Diabaté Mory.",
       ],
       conclusion:
         "Cette session s'est déroulée dans une atmosphère conviviale et constructive, avec l'engagement renouvelé des membres pour une filière riz structurée, compétitive et durable. De nombreuses figures du secteur ont participé à cet événement majeur.",
@@ -395,7 +395,7 @@ export default function ActualitesPage() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h2 className="mb-8 text-4xl font-bold">Restez connectés</h2>
+            <h2 className="mb-8 text-4xl font-bold">Restez connecté</h2>
             <p className="mx-auto mb-12 max-w-2xl text-xl text-gray-300">
               Suivez nos actualités et événements pour ne manquer aucune
               information importante sur le développement de la filière riz en

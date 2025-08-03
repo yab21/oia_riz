@@ -68,7 +68,7 @@ export function HeroSection() {
                   className="mb-8 text-lg text-gray-600 md:text-xl"
                 >
                   Organisation Interprofessionnelle Agricole dédiée à la
-                  promotion du riz ivoirien de qualité supérieure.
+                  promotion du riz ivoirien de qualité supérieure...
                 </motion.p>
 
                 <motion.div
@@ -100,17 +100,17 @@ export function HeroSection() {
                     <div className="text-2xl font-bold text-green-600">
                       500+
                     </div>
-                    <div className="text-sm text-gray-600">Producteurs</div>
+                    <div className="text-sm text-gray-600">Producteurs...</div>
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-orange-600">15</div>
-                    <div className="text-sm text-gray-600">Régions</div>
+                    <div className="text-sm text-gray-600">Régions...</div>
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-yellow-600">
                       100%
                     </div>
-                    <div className="text-sm text-gray-600">Qualité</div>
+                    <div className="text-sm text-gray-600">Qualité...</div>
                   </div>
                 </motion.div>
               </div>

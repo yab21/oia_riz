@@ -309,46 +309,6 @@ export default function ContactPage() {
       {/* Contact Information Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <motion.div
-            className="mb-16 text-center"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <motion.span
-              className="mb-6 inline-block rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              Notre Organisation
-            </motion.span>
-
-            <motion.h2
-              className="mb-6 text-4xl font-bold text-gray-900 md:text-5xl"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              viewport={{ once: true }}
-            >
-              À Propos d&apos;OIA RIZ
-            </motion.h2>
-
-            <motion.p
-              className="mx-auto max-w-3xl text-xl leading-relaxed text-gray-600"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              viewport={{ once: true }}
-            >
-              OIA-RIZ est une organisation interprofessionnelle agricole dédiée
-              à la promotion et au développement de la filière riz en Côte
-              d&apos;Ivoire.
-            </motion.p>
-          </motion.div>
-
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {contactInfos.map((contact, index) => (
               <ContactCard key={index} contact={contact} index={index} />
@@ -367,16 +327,6 @@ export default function ContactPage() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <motion.span
-              className="mb-6 inline-block rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              Nos Méthodes de Contact
-            </motion.span>
-
             <motion.h2
               className="mb-6 text-4xl font-bold text-gray-900 md:text-5xl"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -384,7 +334,7 @@ export default function ContactPage() {
               transition={{ duration: 0.8, delay: 0.4 }}
               viewport={{ once: true }}
             >
-              Comment Nous Contacter
+              Comment nous contacter ?
             </motion.h2>
 
             <motion.p
@@ -432,7 +382,7 @@ export default function ContactPage() {
                 transition={{ duration: 0.6, delay: 0.4 }}
                 viewport={{ once: true }}
               >
-                Formulaire de Contact
+                Formulaire de contact
               </motion.span>
 
               <motion.h2
@@ -442,7 +392,7 @@ export default function ContactPage() {
                 transition={{ duration: 0.8, delay: 0.6 }}
                 viewport={{ once: true }}
               >
-                Envoyez-nous un Message
+                Envoyez-nous un message
               </motion.h2>
 
               <motion.p
@@ -464,22 +414,24 @@ export default function ContactPage() {
               transition={{ duration: 0.8, delay: 1 }}
               viewport={{ once: true }}
             >
-              <form 
+              <form
                 className="space-y-6"
-                onSubmit={(e) => {
+                onSubmit={e => {
                   e.preventDefault();
                   // Redirection vers l'email pour site statique
                   const formData = new FormData(e.target as HTMLFormElement);
-                  const email = 'oia.riz@gmail.com';
-                  const subject = String(formData.get('subject') || 'Contact depuis le site');
+                  const email = "oia.riz@gmail.com";
+                  const subject = String(
+                    formData.get("subject") || "Contact depuis le site"
+                  );
                   const message = `
-Prénom: ${formData.get('firstName') || ''}
-Nom: ${formData.get('lastName') || ''}
-Email: ${formData.get('email') || ''}
-Téléphone: ${formData.get('phone') || ''}
+Prénom: ${formData.get("firstName") || ""}
+Nom: ${formData.get("lastName") || ""}
+Email: ${formData.get("email") || ""}
+Téléphone: ${formData.get("phone") || ""}
 
 Message:
-${formData.get('message') || ''}
+${formData.get("message") || ""}
                   `;
                   window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
                 }}

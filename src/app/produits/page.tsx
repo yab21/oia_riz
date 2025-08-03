@@ -49,16 +49,16 @@ const ProductImage = ({ src, alt }: { src: string; alt: string }) => {
   const fallbackImages = [
     "/images/OIA_RIZ_LOGO.jpg",
     "/images/apropos.jpeg",
-    "/images/champs-riz.jpg"
+    "/images/champs-riz.jpg",
   ];
 
   const handleImageError = () => {
     console.log(`Image failed to load: ${currentSrc}`);
-    
+
     // Essayer le fallback suivant
     const currentIndex = fallbackImages.indexOf(currentSrc);
     const nextIndex = currentIndex + 1;
-    
+
     if (nextIndex < fallbackImages.length) {
       console.log(`Trying fallback: ${fallbackImages[nextIndex]}`);
       setCurrentSrc(fallbackImages[nextIndex]);
@@ -74,19 +74,19 @@ const ProductImage = ({ src, alt }: { src: string; alt: string }) => {
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-50">
           <div className="text-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent mx-auto" />
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
             <p className="mt-2 text-sm text-emerald-600">Chargement...</p>
           </div>
         </div>
       )}
-      
+
       {imageError ? (
         // État d'erreur avec icône et texte
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-50">
-          <div className="text-center p-4">
-            <Package className="h-16 w-16 text-emerald-400 mx-auto mb-2" />
-            <p className="text-sm text-emerald-600 font-medium">{alt}</p>
-            <p className="text-xs text-gray-500 mt-1">Image non disponible</p>
+          <div className="p-4 text-center">
+            <Package className="mx-auto mb-2 h-16 w-16 text-emerald-400" />
+            <p className="text-sm font-medium text-emerald-600">{alt}</p>
+            <p className="mt-1 text-xs text-gray-500">Image non disponible</p>
           </div>
         </div>
       ) : (
@@ -103,7 +103,7 @@ const ProductImage = ({ src, alt }: { src: string; alt: string }) => {
           }}
           onError={handleImageError}
           priority={false}
-          unoptimized={process.env.NODE_ENV === 'production'} // Désactiver l'optimisation en production pour éviter les problèmes
+          unoptimized={process.env.NODE_ENV === "production"} // Désactiver l'optimisation en production pour éviter les problèmes
         />
       )}
     </div>
@@ -162,7 +162,7 @@ const ProductCard = ({
       </h3>
 
       <p className="mb-4 leading-relaxed text-gray-600 transition-colors duration-300 group-hover:text-gray-700">
-        {product.description}
+        {product.description}...
       </p>
 
       {/* Varieties for paddy rice */}
@@ -184,7 +184,9 @@ const ProductCard = ({
                   <p className="text-sm font-medium text-gray-900">
                     {variety.name}
                   </p>
-                  <p className="text-xs text-gray-600">{variety.description}</p>
+                  <p className="text-xs text-gray-600">
+                    {variety.description}...
+                  </p>
                 </div>
               </motion.div>
             ))}
@@ -241,7 +243,7 @@ const CommitmentCard = ({
       </h3>
 
       <p className="text-gray-600 transition-colors duration-300 group-hover:text-gray-700">
-        {commitment.description}
+        {commitment.description}...
       </p>
     </div>
 
@@ -280,20 +282,20 @@ export default function ProduitsPage() {
         {
           name: "NERICA (New Rice for Africa)",
           description:
-            "Variétés hybrides à haut rendement adaptées aux zones de savane",
+            "Variétés hybrides à haut rendement adaptées aux zones de savane.",
         },
         {
           name: "WITA 9",
           description:
-            "Riz irrigué à haut potentiel, très apprécié pour sa productivité",
+            "Riz irrigué à haut potentiel, très apprécié pour sa productivité.",
         },
         {
           name: "ORYLUX 6",
-          description: "Riz parfumé, apprécié pour sa qualité culinaire",
+          description: "Riz parfumé, apprécié pour sa qualité culinaire.",
         },
         {
           name: "BG90-2",
-          description: "Variété traditionnelle utilisée en zones irriguées",
+          description: "Variété traditionnelle utilisée en zones irriguées.",
         },
       ],
       image: "/images/riz-varietes/riz-paddy.png",
@@ -303,7 +305,7 @@ export default function ProduitsPage() {
       id: 3,
       title: "Riz blanc usiné (décortiqué)",
       description:
-        "Le riz blanc usiné est transformé localement par les unités de décorticage de l'organisation. Il est prêt à la consommation et répond aux standards de qualité croissants.",
+        "Le riz blanc usiné est transformé localement par les unités de décorticage de l'organisation. Il est prêt à la consommation et répond aux standards de qualité croissants...",
       image: "/images/riz-varietes/riz-blanc.png",
       icon: Factory,
     },
@@ -311,7 +313,7 @@ export default function ProduitsPage() {
       id: 4,
       title: "Riz étuvé (parboiled)",
       description:
-        "Le riz étuvé est traité à la vapeur avant le décorticage. Ce processus permet de mieux préserver les nutriments. Il est plus résistant à la cuisson et très apprécié.",
+        "Le riz étuvé est traité à la vapeur avant le décorticage. Ce processus permet de mieux préserver les nutriments. Il est plus résistant à la cuisson et très apprécié...",
       image: "/images/riz-varietes/riz-etuve.png",
       icon: Package,
     },
@@ -422,7 +424,7 @@ export default function ProduitsPage() {
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
             >
-              Qualité Garantie
+              Qualité garantie
             </motion.span>
 
             <motion.h2
@@ -463,16 +465,6 @@ export default function ProduitsPage() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <motion.span
-              className="mb-6 inline-block rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              Notre Gamme
-            </motion.span>
-
             <motion.h2
               className="mb-6 text-4xl font-bold text-gray-900 md:text-5xl"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -480,7 +472,7 @@ export default function ProduitsPage() {
               transition={{ duration: 0.8, delay: 0.4 }}
               viewport={{ once: true }}
             >
-              Nos Produits
+              Nos produits
             </motion.h2>
           </motion.div>
 
@@ -509,7 +501,7 @@ export default function ProduitsPage() {
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
             >
-              Nos Engagements
+              Nos engagements
             </motion.span>
 
             <motion.h2
@@ -519,7 +511,7 @@ export default function ProduitsPage() {
               transition={{ duration: 0.8, delay: 0.4 }}
               viewport={{ once: true }}
             >
-              Qualité Garantie
+              Qualité garantie
             </motion.h2>
 
             <motion.p

@@ -7,8 +7,6 @@ import {
   ArrowRight,
   Sparkles,
   Award,
-  ChevronLeft,
-  ChevronRight,
   Users,
   Target,
   Globe,
@@ -30,7 +28,7 @@ const HeroCarousel = () => {
       title: "Organisation Interprofessionnelle Agricole",
       subtitle: "de la filière Riz",
       description:
-        "Structurer, sécuriser et promouvoir le développement durable de la filière riz en Côte d'Ivoire",
+        "Structurer, sécuriser et promouvoir le développement durable de la filière riz en Côte d'Ivoire.",
       image: "/images/champs-riz.jpg",
       bgGradient: "from-emerald-500/20 via-teal-500/20 to-cyan-500/20",
       textColor: "text-emerald-900",
@@ -41,7 +39,7 @@ const HeroCarousel = () => {
       title: "Qualité & Traçabilité",
       subtitle: "Riz 100% Ivoirien",
       description:
-        "Des normes de qualité strictes et une traçabilité complète pour garantir l'excellence de nos produits",
+        "Des normes de qualité strictes et une traçabilité complète pour garantir l'excellence de nos produits.",
       image: "/images/certification-qualite.jpg",
       bgGradient: "from-amber-500/20 via-orange-500/20 to-red-500/20",
       textColor: "text-amber-900",
@@ -52,7 +50,7 @@ const HeroCarousel = () => {
       title: "Innovation & Durabilité",
       subtitle: "Pour un avenir vert",
       description:
-        "Adoption de pratiques respectueuses de l'environnement et participation à des programmes expérimentaux",
+        "Adoption de pratiques respectueuses de l'environnement et participation à des programmes expérimentaux.",
       image: "/images/producteurs-champs.jpg",
       bgGradient: "from-green-500/20 via-emerald-500/20 to-teal-500/20",
       textColor: "text-green-900",
@@ -60,18 +58,11 @@ const HeroCarousel = () => {
     },
   ];
 
-  const nextSlide = () => {
-    setDirection(1);
-    setCurrentSlide(prev => (prev + 1) % slides.length);
-  };
-
-  const prevSlide = () => {
-    setDirection(-1);
-    setCurrentSlide(prev => (prev - 1 + slides.length) % slides.length);
-  };
-
   useEffect(() => {
-    const timer = setInterval(nextSlide, 5000);
+    const timer = setInterval(() => {
+      setDirection(1);
+      setCurrentSlide(prev => (prev + 1) % slides.length);
+    }, 5000);
     return () => clearInterval(timer);
   }, []);
 
@@ -100,31 +91,6 @@ const HeroCarousel = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-transparent to-white/80" />
       </div>
 
-      {/* Floating Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute h-2 w-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 opacity-30"
-            style={{
-              top: `${20 + ((i * 15) % 60)}%`,
-              left: `${10 + ((i * 20) % 80)}%`,
-            }}
-            animate={{
-              y: [0, -30, 0],
-              scale: [1, 1.5, 1],
-              opacity: [0.3, 0.6, 0.3],
-            }}
-            transition={{
-              duration: 3 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.5,
-            }}
-          />
-        ))}
-      </div>
-
       {/* Carousel Container */}
       <div className="relative h-full">
         <AnimatePresence initial={false} custom={direction}>
@@ -151,11 +117,11 @@ const HeroCarousel = () => {
                 src={slides[currentSlide].image}
                 alt={slides[currentSlide].title}
                 fill
-                className="object-cover opacity-20"
+                className="object-cover opacity-40"
                 sizes="100vw"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/10" />
             </div>
 
             {/* Content */}
@@ -194,7 +160,7 @@ const HeroCarousel = () => {
                   </motion.h1>
 
                   <motion.p
-                    className="mb-8 text-lg leading-relaxed text-gray-700 md:text-xl"
+                    className="mb-8 text-lg leading-relaxed font-normal text-black md:text-xl"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.8 }}
@@ -234,53 +200,8 @@ const HeroCarousel = () => {
                   transition={{ duration: 1, delay: 0.4 }}
                 >
                   <div className="relative">
-                    {/* Floating Cards */}
-                    <motion.div
-                      className="absolute -top-10 -left-10 h-32 w-32 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-400 shadow-2xl"
-                      animate={{ y: [0, -20, 0], rotate: [0, 5, 0] }}
-                      transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                    >
-                      <div className="flex h-full items-center justify-center">
-                        <Target className="h-8 w-8 text-white" />
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className="absolute -right-10 -bottom-10 h-28 w-28 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 shadow-2xl"
-                      animate={{ y: [0, 20, 0], rotate: [0, -5, 0] }}
-                      transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 1,
-                      }}
-                    >
-                      <div className="flex h-full items-center justify-center">
-                        <Award className="h-6 w-6 text-white" />
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className="absolute top-1/2 -right-5 h-24 w-24 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-400 shadow-2xl"
-                      animate={{ y: [0, -15, 0], rotate: [0, 3, 0] }}
-                      transition={{
-                        duration: 3,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 2,
-                      }}
-                    >
-                      <div className="flex h-full items-center justify-center">
-                        <Globe className="h-5 w-5 text-white" />
-                      </div>
-                    </motion.div>
-
                     {/* Main Image */}
-                    <div className="relative mx-auto h-96 w-96">
+                    <div className="relative mx-auto h-[500px] w-[500px]">
                       <motion.div
                         className="absolute inset-0 rounded-3xl border border-white/30 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 shadow-2xl backdrop-blur-sm"
                         animate={{ rotate: [0, 2, 0] }}
@@ -307,23 +228,10 @@ const HeroCarousel = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation Arrows */}
-        <button
-          onClick={prevSlide}
-          className="group absolute top-1/2 left-4 z-20 -translate-y-1/2 rounded-full border border-white/30 bg-white/20 p-3 text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/30"
-        >
-          <ChevronLeft className="h-6 w-6 transition-transform group-hover:scale-110" />
-        </button>
-
-        <button
-          onClick={nextSlide}
-          className="group absolute top-1/2 right-4 z-20 -translate-y-1/2 rounded-full border border-white/30 bg-white/20 p-3 text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/30"
-        >
-          <ChevronRight className="h-6 w-6 transition-transform group-hover:scale-110" />
-        </button>
+        {/* Navigation Arrows - REMOVED to prevent text overlap */}
 
         {/* Dots Indicator */}
-        <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-3">
+        <div className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 gap-4">
           {slides.map((_, index) => (
             <button
               key={index}
@@ -331,10 +239,10 @@ const HeroCarousel = () => {
                 setDirection(index > currentSlide ? 1 : -1);
                 setCurrentSlide(index);
               }}
-              className={`h-3 w-3 rounded-full transition-all duration-300 ${
+              className={`h-4 w-4 rounded-full transition-all duration-300 ${
                 index === currentSlide
-                  ? "scale-125 bg-white"
-                  : "bg-white/50 hover:bg-white/75"
+                  ? "scale-150 bg-white shadow-lg"
+                  : "bg-white/50 hover:scale-110 hover:bg-white/75"
               }`}
             />
           ))}
@@ -370,7 +278,7 @@ const MissionSection = () => {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                Notre Mission
+                Notre mission
               </motion.span>
 
               <motion.h2
@@ -414,18 +322,17 @@ const MissionSection = () => {
                 {
                   title: "Qualité & Traçabilité",
                   description:
-                    "Mise en place de normes, labels et certification",
+                    "Mise en place de normes, labels et certification.",
                   icon: Award,
                 },
                 {
                   title: "Innovation & Recherche",
-                  description: "Participation à des programmes expérimentaux",
+                  description: "Participation à des programmes expérimentaux.",
                   icon: Sparkles,
                 },
                 {
                   title: "Durabilité",
-                  description:
-                    "Pratiques respectueuses de l&apos;environnement",
+                  description: "Pratiques respectueuses de l'environnement.",
                   icon: Globe,
                 },
               ].map((item, index) => (
@@ -594,7 +501,7 @@ const OrganigrammeSection = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            Notre Organisation
+            Notre organisation
           </motion.h2>
           <motion.p
             className="mx-auto max-w-3xl text-xl text-gray-300"
@@ -604,7 +511,7 @@ const OrganigrammeSection = () => {
             viewport={{ once: true }}
           >
             Une structure démocratique et participative ancrée dans les réalités
-            régionales de la Côte d&apos;Ivoire
+            régionales de la Côte d&apos;Ivoire.
           </motion.p>
         </motion.div>
 
@@ -626,7 +533,7 @@ const OrganigrammeSection = () => {
                 transition={{ duration: 1, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <div className="relative h-96 w-full lg:h-[500px]">
+                <div className="relative h-96 w-full pt-12 lg:h-[500px]">
                   <Image
                     src="/images/organigrame.jpeg"
                     alt="Organigramme OIA RIZ"
@@ -674,20 +581,15 @@ const OrganigrammeSection = () => {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 
                 {/* Floating Badge */}
-                <motion.div
-                  className="absolute top-6 left-6 rounded-2xl bg-white/90 px-4 py-2 shadow-lg backdrop-blur-sm"
+                {/* <motion.div
+                  className="absolute top-0 left-16 rounded-full bg-green-500 px-3 py-1 text-sm font-semibold text-white shadow-lg"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.4 }}
                   viewport={{ once: true }}
                 >
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="text-sm font-medium text-gray-900">
-                      Structure Organisationnelle
-                    </span>
-                  </div>
-                </motion.div>
+                  Structure Organisationnelle
+                </motion.div> */}
               </motion.div>
 
               {/* Floating Elements */}
@@ -822,7 +724,7 @@ const ActionsSection = () => {
       id: 0,
       title: "Qualité & Traçabilité",
       description:
-        "Mise en place de normes, labels, certification pour garantir l'excellence de nos produits",
+        "Mise en place de normes, labels, certification pour garantir l'excellence de nos produits.",
       icon: Award,
       color: "from-emerald-500 to-teal-500",
       bgColor: "from-emerald-50 to-teal-50",
@@ -833,7 +735,7 @@ const ActionsSection = () => {
       id: 1,
       title: "Innovation & Recherche",
       description:
-        "Participation à des programmes expérimentaux pour améliorer les techniques de production",
+        "Participation à des programmes expérimentaux pour améliorer les techniques de production.",
       icon: Sparkles,
       color: "from-blue-500 to-indigo-500",
       bgColor: "from-blue-50 to-indigo-50",
@@ -844,7 +746,7 @@ const ActionsSection = () => {
       id: 2,
       title: "Information & Transparence",
       description:
-        "Production de données économiques sur la filière pour une meilleure visibilité",
+        "Production de données économiques sur la filière pour une meilleure visibilité.",
       icon: Target,
       color: "from-purple-500 to-pink-500",
       bgColor: "from-purple-50 to-pink-50",
@@ -855,7 +757,7 @@ const ActionsSection = () => {
       id: 3,
       title: "Formation & Renforcement",
       description:
-        "Renforcement des capacités des membres pour une professionnalisation accrue",
+        "Renforcement des capacités des membres pour une professionnalisation accrue.",
       icon: Users,
       color: "from-orange-500 to-red-500",
       bgColor: "from-orange-50 to-red-50",
@@ -866,7 +768,7 @@ const ActionsSection = () => {
       id: 4,
       title: "Plaidoyer",
       description:
-        "Représentation auprès des autorités et partenaires pour défendre les intérêts de la filière",
+        "Représentation auprès des autorités et partenaires pour défendre les intérêts de la filière.",
       icon: Globe,
       color: "from-green-500 to-emerald-500",
       bgColor: "from-green-50 to-emerald-50",
@@ -877,7 +779,7 @@ const ActionsSection = () => {
       id: 5,
       title: "Durabilité",
       description:
-        "Adoption de pratiques respectueuses de l'environnement pour un avenir vert",
+        "Adoption de pratiques respectueuses de l'environnement pour un avenir vert.",
       icon: Star,
       color: "from-yellow-500 to-orange-500",
       bgColor: "from-yellow-50 to-orange-50",
@@ -924,7 +826,7 @@ const ActionsSection = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            Nos Engagements
+            Nos engagements
           </motion.span>
 
           <motion.h2
@@ -934,7 +836,7 @@ const ActionsSection = () => {
             transition={{ duration: 0.8, delay: 0.4 }}
             viewport={{ once: true }}
           >
-            Nos Actions
+            Nos actions
           </motion.h2>
           <motion.p
             className="mx-auto max-w-3xl text-xl leading-relaxed text-gray-600"
@@ -944,7 +846,7 @@ const ActionsSection = () => {
             viewport={{ once: true }}
           >
             Des engagements concrets et innovants pour le développement durable
-            de la filière riz en Côte d&apos;Ivoire
+            de la filière riz en Côte d&apos;Ivoire.
           </motion.p>
         </motion.div>
 
@@ -998,22 +900,6 @@ const ActionsSection = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.5 }}
                 >
-                  <motion.div
-                    className={`mb-6 inline-flex items-center gap-3 rounded-2xl bg-gradient-to-br p-3 ${actions[activeAction].bgColor}`}
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <div
-                      className={`h-12 w-12 rounded-xl bg-gradient-to-br ${actions[activeAction].color} flex items-center justify-center shadow-lg`}
-                    >
-                      {React.createElement(actions[activeAction].icon, {
-                        className: "h-6 w-6 text-white",
-                      })}
-                    </div>
-                    <span className="text-sm font-semibold text-gray-700">
-                      Action #{activeAction + 1}
-                    </span>
-                  </motion.div>
-
                   <h3 className="mb-6 text-3xl leading-tight font-bold text-gray-900 lg:text-4xl">
                     {actions[activeAction].title}
                   </h3>
@@ -1104,15 +990,6 @@ const ActionsSection = () => {
 
                 {/* Action indicator */}
                 <div className="flex items-center justify-between">
-                  <motion.div
-                    className="flex items-center gap-2 text-sm font-medium text-gray-500"
-                    whileHover={{ x: 5 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <span>Cliquez pour découvrir</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </motion.div>
-
                   {/* Active indicator */}
                   {activeAction === action.id && (
                     <motion.div
@@ -1157,7 +1034,7 @@ const ActionsSection = () => {
               </h3>
               <p className="mx-auto mb-6 max-w-2xl text-gray-600">
                 Découvrez comment vous pouvez contribuer au développement de la
-                filière riz en Côte d&apos;Ivoire
+                filière riz en Côte d&apos;Ivoire.
               </p>
               <div className="flex justify-center">
                 <Button
@@ -1191,72 +1068,66 @@ const PartnersSection = () => {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-32">
+    <section className="py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="mb-16 text-center"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
           <motion.h2
-            className="mb-6 text-4xl font-bold text-white md:text-5xl"
+            className="mb-4 text-4xl font-bold text-gray-800"
             initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            Ils nous font confiance
+            Nos partenaires
           </motion.h2>
           <motion.p
-            className="mx-auto max-w-3xl text-xl text-gray-300"
+            className="mx-auto max-w-3xl text-xl text-gray-600"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             viewport={{ once: true }}
           >
             Nous collaborons avec plusieurs institutions nationales et
-            internationales
+            internationales pour le développement de la filière riz.
           </motion.p>
         </motion.div>
 
-        <motion.div
-          className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-6"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          viewport={{ once: true }}
-        >
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {partners.map((partner, index) => (
             <motion.div
               key={index}
-              className="group"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              whileHover={{ y: -8, scale: 1.05 }}
+              className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-lg transition-all duration-300 hover:shadow-2xl"
               viewport={{ once: true }}
             >
-              <motion.div
-                className="rounded-2xl border border-white/20 bg-white/10 p-6 shadow-lg backdrop-blur-sm transition-all duration-500 group-hover:scale-105 hover:shadow-xl"
-                whileHover={{ y: -5, rotateY: 5 }}
-              >
-                <div className="flex aspect-square items-center justify-center">
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    width={120}
-                    height={120}
-                    className="h-full w-full object-contain transition-all duration-300 group-hover:scale-110"
-                  />
-                </div>
-                <p className="mt-4 text-center text-sm font-medium text-gray-300">
-                  {partner.name}
-                </p>
-              </motion.div>
+              {/* Effet de fond au survol */}
+              <div className="absolute inset-0 bg-gradient-to-br from-green-50 to-emerald-50 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+              <div className="relative z-10 flex h-24 items-center justify-center">
+                <Image
+                  src={partner.logo}
+                  alt={partner.name}
+                  width={120}
+                  height={80}
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                />
+              </div>
+
+              <div className="mt-4 text-center">
+                <h3 className="font-semibold text-gray-800">{partner.name}</h3>
+              </div>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

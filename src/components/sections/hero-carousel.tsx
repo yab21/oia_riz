@@ -2,20 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FadeIn } from "@/components/ui/fade-in";
 import { Button } from "@/components/ui/button";
 import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
 import { AnimatedShinyText } from "@/components/magicui/animated-shiny-text";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Pause,
-} from "lucide-react";
+import { ArrowRight, Play, Pause } from "lucide-react";
 import Image from "next/image";
 
 // Types pour les slides
@@ -206,16 +199,6 @@ export function HeroCarousel() {
     setCurrentSlide(index);
   };
 
-  const nextSlide = () => {
-    setDirection(1);
-    setCurrentSlide(prev => (prev + 1) % heroSlides.length);
-  };
-
-  const prevSlide = () => {
-    setDirection(-1);
-    setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length);
-  };
-
   // Animation variants
   const slideVariants = {
     enter: (direction: number) => ({
@@ -286,33 +269,7 @@ export function HeroCarousel() {
           )}
         </button>
 
-        {/* Navigation arrows */}
-        <div className="flex gap-2">
-          <button
-            onClick={prevSlide}
-            className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-full shadow-lg backdrop-blur-sm transition-all hover:scale-105",
-              isBeige
-                ? "bg-[#648528]/90 text-[#f1f1e5] hover:bg-[#648528]"
-                : "bg-[#f1f1e5]/90 text-[#253e0c] hover:bg-[#f1f1e5]"
-            )}
-            aria-label="Previous slide"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-          <button
-            onClick={nextSlide}
-            className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-full shadow-lg backdrop-blur-sm transition-all hover:scale-105",
-              isBeige
-                ? "bg-[#648528]/90 text-[#f1f1e5] hover:bg-[#648528]"
-                : "bg-[#f1f1e5]/90 text-[#253e0c] hover:bg-[#f1f1e5]"
-            )}
-            aria-label="Next slide"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
-        </div>
+        {/* Navigation arrows - REMOVED to prevent text overlap */}
       </div>
 
       {/* Indicateurs de progression */}
@@ -395,7 +352,7 @@ export function HeroCarousel() {
                             ? "bg-gradient-to-r from-[#648528] via-[#a6c96a] to-[#253e0c]"
                             : "bg-gradient-to-r from-[#f1f1e5] via-[#f1f1e5]/80 to-[#f1f1e5]/60"
                         )}
-                      ></div>
+                      />
                     </motion.div>
                   )}
 
@@ -495,7 +452,7 @@ export function HeroCarousel() {
                           ? "bg-gradient-to-r from-[#648528] via-[#a6c96a] to-[#253e0c]"
                           : "bg-gradient-to-r from-[#f1f1e5] via-[#f1f1e5]/80 to-[#f1f1e5]/60"
                       )}
-                    ></div>
+                    />
                   </motion.div>
                 </div>
               </>
@@ -568,7 +525,7 @@ function ImageGrid({
                     "absolute inset-0 bg-gradient-to-t to-transparent",
                     isBeige ? "from-[#648528]/20" : "from-[#253e0c]/20"
                   )}
-                ></div>
+                />
               </motion.div>
             ))}
         </div>
@@ -609,7 +566,7 @@ function ImageGrid({
                     "absolute inset-0 bg-gradient-to-t to-transparent",
                     isBeige ? "from-[#a6c96a]/20" : "from-[#253e0c]/20"
                   )}
-                ></div>
+                />
               </motion.div>
             ))}
         </div>

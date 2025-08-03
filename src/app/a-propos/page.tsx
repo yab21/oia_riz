@@ -58,10 +58,14 @@ const DocumentCard = ({
         asChild
         className="w-full rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 py-3 font-semibold text-white transition-all duration-300 hover:from-green-700 hover:to-emerald-700 hover:shadow-lg"
       >
-        <Link href={href} className="flex items-center justify-center gap-2">
+        <a
+          href={href}
+          download
+          className="flex items-center justify-center gap-2"
+        >
           <Download className="h-5 w-5" />
           Télécharger
-        </Link>
+        </a>
       </Button>
     </div>
   </motion.div>
@@ -208,7 +212,7 @@ export default function AProposPage() {
       number: 5,
       title: "Développer la recherche",
       description:
-        "Développer la recherche et l&apos;innovation dans la filière riz.",
+        "Développer la recherche et l'innovation dans la filière riz.",
       icon: Lightbulb,
     },
   ];
@@ -217,19 +221,19 @@ export default function AProposPage() {
     {
       title: "Qualité & traçabilité",
       description:
-        "Nous nous engageons à garantir la qualité et la traçabilité de nos produits du champ à l&apos;assiette.",
+        "Nous nous engageons à garantir la qualité et la traçabilité de nos produits du champ à l'assiette.",
       icon: Shield,
     },
     {
       title: "Innovation & recherche",
       description:
-        "Nous investissons dans l&apos;innovation et la recherche pour améliorer constamment nos pratiques.",
+        "Nous investissons dans l'innovation et la recherche pour améliorer constamment nos pratiques.",
       icon: Zap,
     },
     {
       title: "Durabilité",
       description:
-        "Nous promouvons des pratiques agricoles durables pour préserver l&apos;environnement.",
+        "Nous promouvons des pratiques agricoles durables pour préserver l'environnement.",
       icon: Leaf,
     },
     {
@@ -247,7 +251,7 @@ export default function AProposPage() {
     {
       title: "Excellence",
       description:
-        "Nous visons l&apos;excellence dans tous nos domaines d&apos;activité.",
+        "Nous visons l'excellence dans tous nos domaines d'activité.",
       icon: Star,
     },
   ];
@@ -409,7 +413,7 @@ export default function AProposPage() {
               Nos objectifs
             </h2>
             <p className="mx-auto max-w-3xl text-xl text-gray-600">
-              Des ambitions claires pour le développement de la filière riz
+              Des ambitions claires pour le développement de la filière riz.
             </p>
           </motion.div>
 
@@ -499,16 +503,15 @@ export default function AProposPage() {
               transition={{ duration: 0.6, delay: 0.6 }}
             >
               <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-2xl">
-                <div className="absolute top-4 left-4 rounded-full bg-green-500 px-3 py-1 text-sm font-semibold text-white">
-                  Structure Organisationnelle
+                <div className="pt-12">
+                  <Image
+                    src="/images/organigrame.jpeg"
+                    alt="Organigramme OIA RIZ"
+                    width={500}
+                    height={400}
+                    className="h-auto w-full object-contain"
+                  />
                 </div>
-                <Image
-                  src="/images/organigrame.jpeg"
-                  alt="Organigramme OIA RIZ"
-                  width={500}
-                  height={400}
-                  className="h-auto w-full object-contain"
-                />
               </div>
             </motion.div>
           </motion.div>
@@ -528,7 +531,7 @@ export default function AProposPage() {
               Nos engagements
             </h2>
             <p className="mx-auto max-w-3xl text-xl text-gray-600">
-              Des promesses concrètes pour l&apos;avenir de la filière
+              Des promesses concrètes pour l&apos;avenir de la filière.
             </p>
           </motion.div>
 
@@ -560,7 +563,7 @@ export default function AProposPage() {
             </h2>
             <p className="mx-auto max-w-3xl text-xl text-gray-600">
               Nous collaborons avec plusieurs institutions nationales et
-              internationales pour le développement de la filière riz
+              internationales pour le développement de la filière riz.
             </p>
           </motion.div>
 
@@ -591,7 +594,7 @@ export default function AProposPage() {
             </h2>
             <p className="mx-auto max-w-3xl text-xl text-gray-600">
               Téléchargez nos documents officiels, statuts et autres
-              informations importantes pour mieux nous connaître
+              informations importantes pour mieux nous connaître.
             </p>
           </motion.div>
 
@@ -600,14 +603,14 @@ export default function AProposPage() {
               title="Décret OIA-RIZ"
               description="Le décret officiel de création de l'Organisation Interprofessionnelle Agricole de la filière Riz."
               icon={FileText}
-              href="/Document que les internautes doivent télécharger. /Décret OIA-RIZ 1.pdf"
+              href="/documents/decret-oia-riz.pdf"
               delay={0}
             />
             <DocumentCard
               title="Documentation complète"
               description="L'ensemble de nos documents officiels, statuts et informations importantes."
               icon={Download}
-              href="/Document que les internautes doivent télécharger. /doc pour le site.docx"
+              href="/documents/documentation-site.docx"
               delay={0.2}
             />
           </div>

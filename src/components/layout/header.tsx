@@ -21,7 +21,7 @@ const NAVIGATION_ITEMS = [
 ];
 
 const CONTACT_INFO = [
-  { icon: Phone, text: "+225 XX XX XX XX", href: "tel:+225XXXXXXXX" },
+  { icon: Phone, text: "+225 05 74 145 456", href: "tel:+225 0574145456" },
   { icon: Mail, text: "contact@oia-riz.ci", href: "mailto:contact@oia-riz.ci" },
   { icon: MapPin, text: "Abidjan, Côte d'Ivoire", href: "#" },
 ];
