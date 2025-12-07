@@ -505,7 +505,7 @@ export default function AProposPage() {
               <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-2xl">
                 <div className="pt-12">
                   <Image
-                    src="/images/organigrame.jpeg"
+                    src="/images/structure_organi.jpeg"
                     alt="Organigramme OIA RIZ"
                     width={500}
                     height={400}

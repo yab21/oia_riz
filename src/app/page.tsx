@@ -535,7 +535,7 @@ const OrganigrammeSection = () => {
               >
                 <div className="relative h-96 w-full pt-12 lg:h-[500px]">
                   <Image
-                    src="/images/organigrame.jpeg"
+                    src="/images/structure_organi.jpeg"
                     alt="Organigramme OIA RIZ"
                     fill
                     className="object-contain"
