@@ -25,14 +25,15 @@ const HeroCarousel = () => {
   const slides = [
     {
       id: 1,
-      title: "Organisation Interprofessionnelle Agricole",
-      subtitle: "de la filière Riz",
+      title: "Innovation & Durabilité",
+      subtitle: "Pour un avenir vert",
       description:
-        "Structurer, sécuriser et promouvoir le développement durable de la filière riz en Côte d'Ivoire.",
-      image: "/images/champs-riz.jpg",
-      bgGradient: "from-emerald-500/20 via-teal-500/20 to-cyan-500/20",
-      textColor: "text-emerald-900",
-      accentColor: "text-emerald-600",
+        "Adoption de pratiques respectueuses de l'environnement et participation à des programmes expérimentaux.",
+      image: "/images/slide/closeup-rows-rice-plants-vast-field.jpg",
+      foregroundImage: "/images/slide/african-female-african-black-africa-nigerian-nigeria-farmer-inspecting-her-plants.jpg",
+      bgGradient: "from-green-500/20 via-emerald-500/20 to-teal-500/20",
+      textColor: "text-green-900",
+      accentColor: "text-green-600",
     },
     {
       id: 2,
@@ -40,22 +41,23 @@ const HeroCarousel = () => {
       subtitle: "Riz 100% Ivoirien",
       description:
         "Des normes de qualité strictes et une traçabilité complète pour garantir l'excellence de nos produits.",
-      image: "/images/certification-qualite.jpg",
+      image: "/images/slide/farmer-harvesting-rice-field-sunny-day-rural-countryside.jpg",
+      foregroundImage: "/images/slide/close-up-selective-focus-farmer-hands-holding-rice-grains.jpg",
       bgGradient: "from-amber-500/20 via-orange-500/20 to-red-500/20",
       textColor: "text-amber-900",
       accentColor: "text-amber-600",
     },
-    {
-      id: 3,
-      title: "Innovation & Durabilité",
-      subtitle: "Pour un avenir vert",
-      description:
-        "Adoption de pratiques respectueuses de l'environnement et participation à des programmes expérimentaux.",
-      image: "/images/producteurs-champs.jpg",
-      bgGradient: "from-green-500/20 via-emerald-500/20 to-teal-500/20",
-      textColor: "text-green-900",
-      accentColor: "text-green-600",
-    },
+    // {
+    //   id: 3,
+    //   title: "Organisation Interprofessionnelle Agricole",
+    //   subtitle: "de la filière Riz",
+    //   description:
+    //     "Structurer, sécuriser et promouvoir le développement durable de la filière riz en Côte d'Ivoire.",
+    //   image: "/images/champs-riz.jpg",
+    //   bgGradient: "from-emerald-500/20 via-teal-500/20 to-cyan-500/20",
+    //   textColor: "text-emerald-900",
+    //   accentColor: "text-emerald-600",
+    // },
   ];
 
   useEffect(() => {
@@ -213,7 +215,7 @@ const HeroCarousel = () => {
                       />
                       <div className="relative h-full w-full overflow-hidden rounded-3xl shadow-2xl">
                         <Image
-                          src={slides[currentSlide].image}
+                          src={slides[currentSlide].foregroundImage || slides[currentSlide].image}
                           alt={slides[currentSlide].title}
                           fill
                           className="object-cover"

@@ -349,7 +349,16 @@ export default function ProduitsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 py-24 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 py-32 min-h-[60vh] text-white">
+        {/* Image de fond */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/nos_produits.jpg"
+            alt="Nos produits de riz"
+            fill
+            className="object-cover opacity-30"
+          />
+        </div>
         {/* Animated background */}
         <div className="absolute inset-0">
           <motion.div
@@ -539,8 +548,17 @@ export default function ProduitsPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-gradient-to-br from-emerald-600 to-teal-600 py-16">
-        <div className="container mx-auto px-4">
+      <section className="relative bg-gradient-to-br from-emerald-600 to-teal-600 py-16">
+        {/* Image de fond */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/slide/closeup-rows-rice-plants-vast-field.jpg"
+            alt="Rangées de plants de riz dans un vaste champ"
+            fill
+            className="object-cover opacity-25"
+          />
+        </div>
+        <div className="container relative z-10 mx-auto px-4">
           <motion.div
             className="mx-auto max-w-4xl text-center text-white"
             initial={{ opacity: 0, y: 30 }}
@@ -569,7 +587,7 @@ export default function ProduitsPage() {
             </motion.p>
 
             <motion.div
-              className="flex justify-center"
+              className="relative z-20 flex justify-center"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
@@ -578,7 +596,7 @@ export default function ProduitsPage() {
               <Button
                 asChild
                 size="lg"
-                className="group relative overflow-hidden rounded-full bg-white px-8 py-6 font-semibold text-emerald-600 shadow-2xl transition-all duration-300 hover:scale-105 hover:shadow-white/25"
+                className="group relative z-30 overflow-hidden rounded-full bg-white px-8 py-6 font-semibold text-emerald-600 shadow-2xl transition-all duration-300 hover:bg-gray-50 hover:shadow-xl"
               >
                 <Link href="/contact" className="flex items-center gap-3">
                   <span>Nous contacter</span>

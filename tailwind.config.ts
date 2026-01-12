@@ -19,10 +19,13 @@ export default {
           "Monaco",
           "monospace",
         ],
-        // Typography hierarchy
-        display: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"], // For large headings
-        heading: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"], // For headings
-        body: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"], // For body text
+        // Google Fonts
+        rubik: ["var(--font-rubik)", "Rubik", "sans-serif"], // For titles
+        montserrat: ["var(--font-montserrat)", "Montserrat", "sans-serif"], // For h2 elements
+        // Typography hierarchy (updated to use Google Fonts)
+        display: ["var(--font-rubik)", "Rubik", "sans-serif"], // For large headings/titles
+        heading: ["var(--font-montserrat)", "Montserrat", "sans-serif"], // For h2 elements
+        body: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"], // Keep Geist for body text
         // Legacy support (can be removed later)
         inter: ["var(--font-geist-sans)", "Geist", "Inter", "sans-serif"],
       },

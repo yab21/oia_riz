@@ -257,7 +257,16 @@ export default function ActualitesPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
       {/* Hero Section avec animations */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800 py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800 py-32 min-h-[60vh]">
+        {/* Image de fond */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/actualites.jpg"
+            alt="Actualités OIA RIZ"
+            fill
+            className="object-cover opacity-30"
+          />
+        </div>
         {/* Éléments flottants animés */}
         <motion.div
           animate={{

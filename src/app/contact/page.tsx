@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -248,7 +249,16 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 py-24 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 py-32 min-h-[60vh] text-white">
+        {/* Image de fond */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/slide/farmer-harvesting-rice-field-sunny-day-rural-countryside.jpg"
+            alt="Récolte de riz avec bottes séchées"
+            fill
+            className="object-cover opacity-25"
+          />
+        </div>
         {/* Animated background */}
         <div className="absolute inset-0">
           <motion.div

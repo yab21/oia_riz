@@ -268,7 +268,16 @@ export default function AProposPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
       {/* Section Hero avec animation de fond */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800 py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800 py-32 min-h-[60vh]">
+        {/* Image de fond */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/slide/close-up-selective-focus-farmer-hands-holding-rice-grains.jpg"
+            alt="Mains tenant des grains de riz"
+            fill
+            className="object-cover opacity-50"
+          />
+        </div>
         {/* Éléments flottants animés */}
         <motion.div
           animate={{
@@ -367,8 +376,8 @@ export default function AProposPage() {
             >
               <div className="relative overflow-hidden rounded-3xl shadow-2xl">
                 <Image
-                  src="/images/apropos.jpeg"
-                  alt="Équipe OIA RIZ"
+                  src="/images/slide/farmer-harvesting-rice-field-sunny-day-rural-countryside.jpg"
+                  alt="Agriculteur récoltant le riz dans un champ ensoleillé"
                   width={600}
                   height={400}
                   className="h-auto w-full object-cover"

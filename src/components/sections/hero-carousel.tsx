@@ -16,6 +16,10 @@ interface HeroSlide {
   id: number;
   title: React.ReactNode;
   subtitle?: string;
+  backgroundImage?: {
+    src: string;
+    alt: string;
+  };
   images: {
     src: string;
     alt: string;
@@ -227,6 +231,20 @@ export function HeroCarousel() {
           : "bg-gradient-to-br from-[#a6c96a] via-[#648528] to-[#253e0c]"
       )}
     >
+      {/* Image de fond si présente */}
+      {currentSlideData.backgroundImage && (
+        <div className="absolute inset-0 z-0">
+          <Image
+            src={currentSlideData.backgroundImage.src}
+            alt={currentSlideData.backgroundImage.alt}
+            fill
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 bg-black/30" />
+        </div>
+      )}
+
       {/* Arrière-plan animé avec motif subtil */}
       <AnimatedGridPattern
         numSquares={30}
@@ -235,14 +253,14 @@ export function HeroCarousel() {
         repeatDelay={1}
         className={cn(
           "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
-          "inset-x-0 inset-y-[-30%] h-[200%] skew-y-12"
+          "inset-x-0 inset-y-[-30%] h-[200%] skew-y-12 z-[1]"
         )}
       />
 
       {/* Overlay décoratif */}
       <div
         className={cn(
-          "absolute inset-0 opacity-20",
+          "absolute inset-0 opacity-20 z-[1]",
           isBeige
             ? "bg-gradient-to-br from-[#a6c96a]/10 to-[#648528]/5"
             : "bg-gradient-to-br from-[#f1f1e5]/10 to-transparent"

@@ -1,7 +1,23 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { Rubik, Montserrat } from "next/font/google";
 import "./globals.css";
+
+// Configuration des polices Google Fonts
+const rubik = Rubik({
+  subsets: ['latin'],
+  variable: '--font-rubik',
+  display: 'swap',
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['100'], // Montserrat Thin 100
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
 import { Header } from "@/components/layout";
 import Footer from "@/components/layout/footer";
 import {
@@ -24,7 +40,7 @@ export default function RootLayout({
   const organizationSchema = generateOrganizationSchema();
 
   return (
-    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable} ${rubik.variable} ${montserrat.variable}`}>
       <head>
         {/* Schema.org JSON-LD pour l'organisation */}
         <script
