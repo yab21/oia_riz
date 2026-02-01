@@ -12,15 +12,16 @@ import {
   Globe,
   Star,
   Zap,
+  Calculator,
 } from "lucide-react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 // Hero Carousel Component
 const HeroCarousel = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [direction, setDirection] = useState(0);
+  
 
   const slides = [
     {
@@ -31,9 +32,9 @@ const HeroCarousel = () => {
         "Adoption de pratiques respectueuses de l'environnement et participation à des programmes expérimentaux.",
       image: "/images/slide/closeup-rows-rice-plants-vast-field.jpg",
       foregroundImage: "/images/slide/african-female-african-black-africa-nigerian-nigeria-farmer-inspecting-her-plants.jpg",
-      bgGradient: "from-green-500/20 via-emerald-500/20 to-teal-500/20",
-      textColor: "text-green-900",
-      accentColor: "text-green-600",
+      bgGradient: "from-gray-900/60 via-black/50 to-gray-800/60",
+      textColor: "text-white",
+      accentColor: "text-emerald-400",
     },
     {
       id: 2,
@@ -61,29 +62,18 @@ const HeroCarousel = () => {
   ];
 
   useEffect(() => {
+    if (slides.length <= 1) return;
+    
     const timer = setInterval(() => {
-      setDirection(1);
       setCurrentSlide(prev => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
-  const slideVariants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
-      opacity: 0,
-    }),
-    center: {
-      zIndex: 1,
-      x: 0,
-      opacity: 1,
-    },
-    exit: (direction: number) => ({
-      zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
-      opacity: 0,
-    }),
-  };
+  // Protection contre les erreurs
+  if (!slides.length || currentSlide >= slides.length) {
+    return <div className="h-screen bg-gray-100 flex items-center justify-center">Chargement...</div>;
+  }
 
   return (
     <section className="relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
@@ -95,140 +85,81 @@ const HeroCarousel = () => {
 
       {/* Carousel Container */}
       <div className="relative h-full">
-        <AnimatePresence initial={false} custom={direction}>
-          <motion.div
-            key={currentSlide}
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{
-              x: { type: "spring", stiffness: 300, damping: 30 },
-              opacity: { duration: 0.2 },
-            }}
-            className="absolute inset-0 flex items-center"
-          >
-            <div
-              className={`absolute inset-0 bg-gradient-to-br ${slides[currentSlide].bgGradient}`}
+        <div 
+          key={currentSlide}
+          className="absolute inset-0 flex items-center animate-fade-in"
+        >
+          <div className={`absolute inset-0 bg-gradient-to-br ${slides[currentSlide].bgGradient}`} />
+
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <Image
+              src={slides[currentSlide].image}
+              alt={slides[currentSlide].title}
+              fill
+              className="object-cover opacity-40"
+              sizes="100vw"
+              priority
             />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/10" />
+          </div>
 
-            {/* Background Image */}
-            <div className="absolute inset-0">
-              <Image
-                src={slides[currentSlide].image}
-                alt={slides[currentSlide].title}
-                fill
-                className="object-cover opacity-40"
-                sizes="100vw"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/10" />
-            </div>
+          {/* Content */}
+          <div className="relative z-10 container mx-auto px-4">
+            <div className="grid min-h-screen grid-cols-1 items-center gap-12 lg:grid-cols-2">
+              {/* Text Content */}
+              <div className="text-center lg:text-left">
+                <div className="mb-6">
+                  <span className="inline-block rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
+                    OIA RIZ
+                  </span>
+                </div>
 
-            {/* Content */}
-            <div className="relative z-10 container mx-auto px-4">
-              <div className="grid min-h-screen grid-cols-1 items-center gap-12 lg:grid-cols-2">
-                {/* Text Content */}
-                <motion.div
-                  initial={{ opacity: 0, x: -50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
-                  className="text-center lg:text-left"
-                >
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.4 }}
-                    className="mb-6"
+                <h1 className={`mb-6 text-4xl leading-tight font-bold md:text-5xl lg:text-6xl ${slides[currentSlide].textColor}`}>
+                  {slides[currentSlide].title}
+                  <span className={`block ${slides[currentSlide].accentColor}`}>
+                    {slides[currentSlide].subtitle}
+                  </span>
+                </h1>
+
+                <p className={`mb-8 text-lg leading-relaxed font-normal md:text-xl ${slides[currentSlide].textColor}`}>
+                  {slides[currentSlide].description}
+                </p>
+
+                <div className="flex justify-center lg:justify-start">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="group relative overflow-hidden rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-8 py-6 font-semibold text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:shadow-emerald-500/25"
                   >
-                    <span className="inline-block rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                      OIA RIZ
-                    </span>
-                  </motion.div>
+                    <Link href="/contact" className="flex items-center gap-3">
+                      <span>Découvrir nos produits</span>
+                      <ArrowRight className="h-5 w-5" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
 
-                  <motion.h1
-                    className={`mb-6 text-4xl leading-tight font-bold md:text-5xl lg:text-6xl ${slides[currentSlide].textColor}`}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.6 }}
-                  >
-                    {slides[currentSlide].title}
-                    <span
-                      className={`block ${slides[currentSlide].accentColor}`}
-                    >
-                      {slides[currentSlide].subtitle}
-                    </span>
-                  </motion.h1>
-
-                  <motion.p
-                    className="mb-8 text-lg leading-relaxed font-normal text-black md:text-xl"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                  >
-                    {slides[currentSlide].description}
-                  </motion.p>
-
-                  <motion.div
-                    className="flex justify-center lg:justify-start"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1 }}
-                  >
-                    <Button
-                      asChild
-                      size="lg"
-                      className="group relative overflow-hidden rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-8 py-6 font-semibold text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:shadow-emerald-500/25"
-                    >
-                      <Link href="/contact" className="flex items-center gap-3">
-                        <span>Découvrir nos produits</span>
-                        <motion.div
-                          animate={{ x: [0, 5, 0] }}
-                          transition={{ duration: 1.5, repeat: Infinity }}
-                        >
-                          <ArrowRight className="h-5 w-5" />
-                        </motion.div>
-                      </Link>
-                    </Button>
-                  </motion.div>
-                </motion.div>
-
-                {/* Visual Element */}
-                <motion.div
-                  className="relative hidden lg:block"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 1, delay: 0.4 }}
-                >
-                  <div className="relative">
-                    {/* Main Image */}
-                    <div className="relative mx-auto h-[500px] w-[500px]">
-                      <motion.div
-                        className="absolute inset-0 rounded-3xl border border-white/30 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 shadow-2xl backdrop-blur-sm"
-                        animate={{ rotate: [0, 2, 0] }}
-                        transition={{
-                          duration: 6,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
+              {/* Visual Element */}
+              <div className="relative hidden lg:block">
+                <div className="relative">
+                  <div className="relative mx-auto h-[500px] w-[500px]">
+                    <div className="absolute inset-0 rounded-3xl border border-white/30 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 shadow-2xl backdrop-blur-sm" />
+                    <div className="relative h-full w-full overflow-hidden rounded-3xl shadow-2xl">
+                      <Image
+                        src={slides[currentSlide].foregroundImage || slides[currentSlide].image}
+                        alt={slides[currentSlide].title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, 50vw"
                       />
-                      <div className="relative h-full w-full overflow-hidden rounded-3xl shadow-2xl">
-                        <Image
-                          src={slides[currentSlide].foregroundImage || slides[currentSlide].image}
-                          alt={slides[currentSlide].title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                        />
-                      </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
 
         {/* Navigation Arrows - REMOVED to prevent text overlap */}
 
@@ -237,10 +168,7 @@ const HeroCarousel = () => {
           {slides.map((_, index) => (
             <button
               key={index}
-              onClick={() => {
-                setDirection(index > currentSlide ? 1 : -1);
-                setCurrentSlide(index);
-              }}
+              onClick={() => setCurrentSlide(index)}
               className={`h-4 w-4 rounded-full transition-all duration-300 ${
                 index === currentSlide
                   ? "scale-150 bg-white shadow-lg"
@@ -458,10 +386,18 @@ const OrganigrammeSection = () => {
     {
       id: 4,
       title: "CHARGÉ DU DÉVELOPPEMENT",
-      description: "Responsable Administratif et Financier",
+      description: "Chargé du Développement des Programmes",
       color: "from-purple-500 to-purple-600",
       icon: Star,
       delay: 1.0,
+    },
+    {
+      id: 5,
+      title: "RESPONSABLE ADMINISTRATIF ET FINANCIER",
+      description: "Responsable Administratif et Financier",
+      color: "from-cyan-500 to-cyan-600",
+      icon: Calculator,
+      delay: 1.2,
     },
   ];
 
@@ -476,7 +412,7 @@ const OrganigrammeSection = () => {
             scale: [1, 1.2, 1],
             rotate: [0, 180, 360],
           }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
         />
         <motion.div
           className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-gradient-to-tr from-blue-500/20 to-purple-500/20 blur-3xl"
@@ -484,7 +420,7 @@ const OrganigrammeSection = () => {
             scale: [1.2, 1, 1.2],
             rotate: [360, 180, 0],
           }}
-          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
         />
       </div>
 
@@ -801,7 +737,7 @@ const ActionsSection = () => {
             scale: [1, 1.2, 1],
             rotate: [0, 180, 360],
           }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
         />
         <motion.div
           className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-gradient-to-tr from-blue-500/10 to-purple-500/10 blur-3xl"
@@ -809,7 +745,7 @@ const ActionsSection = () => {
             scale: [1.2, 1, 1.2],
             rotate: [360, 180, 0],
           }}
-          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
         />
       </div>
 
